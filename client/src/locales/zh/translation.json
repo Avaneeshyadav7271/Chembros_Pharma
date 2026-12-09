@@ -1,0 +1,204 @@
+{
+  "brand": {
+    "name": "Chembros Pharma",
+    "subtitle": "药物研发与定制化学合成"
+  },
+  "nav": {
+    "home": "首页",
+    "about": "关于我们",
+    "services": "核心服务",
+    "products": "产品中心",
+    "allProducts": "全部产品",
+    "rd": "研究与开发",
+    "quality": "质量保证",
+    "contact": "联系我们",
+    "requestQuote": "申请报价",
+    "searchPlaceholder": "按化合物名称、SKU 编号或 CAS 号搜索...",
+    "searchButton": "搜索",
+    "language": "语言",
+    "menu": "菜单"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  },
+  "hero": {
+    "headline": "以精密化学推动前沿药物研发创新",
+    "description": "为全球制药及生物技术企业提供可靠的定制合成、杂质对照品及专业化化学研发解决方案。",
+    "exploreServices": "探索我们的服务",
+    "discussProject": "洽谈您的项目"
+  },
+  "home": {
+    "featuredTitle": "重点对照品与研发中间体",
+    "featuredSubtitle": "经过全面分析表征与严格结构确证的高品质科研化合物。",
+    "viewAllProducts": "查看完整产品目录",
+    "aboutTitle": "公司简介",
+    "servicesTitle": "我们的服务",
+    "servicesSubtitle": "覆盖药物发现、杂质研究与工艺放大的全流程化学研发支持。",
+    "whyChooseTitle": "选择我们的理由",
+    "rdTitle": "研究与开发",
+    "qualityTitle": "质量保证",
+    "processTitle": "工作流程",
+    "learnMore": "了解更多",
+    "readMore": "阅读详情"
+  },
+  "products": {
+    "title": "产品目录",
+    "subtitle": "浏览杂质对照品、亚硝胺标准品、药物代谢产物、稳定同位素标记内标及定制医药中间体。",
+    "searchPlaceholder": "搜索化合物名称、SKU、CAS 编号或分子式...",
+    "allCategories": "全部分类",
+    "allAvailability": "全部库存状态",
+    "alphaFilter": "按首字母筛选",
+    "allLetters": "全部",
+    "sortLabel": "排序方式",
+    "sortNewest": "推荐与最新上架",
+    "sortNameAsc": "名称 (A–Z)",
+    "sortNameDesc": "名称 (Z–A)",
+    "sortAvailability": "库存状态",
+    "sortPopular": "最多浏览",
+    "showingCount": "当前显示 {{count}} 项，共 {{total}} 个化合物",
+    "noResultsTitle": "未找到匹配的化合物",
+    "noResultsDesc": "请调整搜索关键词或筛选条件，或直接提交非标化合物定制合成咨询。",
+    "requestCustom": "申请定制合成",
+    "viewDetails": "查看详情",
+    "requestQuote": "申请报价",
+    "sku": "产品编号 (SKU)",
+    "cas": "CAS 编号",
+    "formula": "分子式",
+    "mw": "分子量",
+    "purity": "分析纯度",
+    "appearance": "外观性状",
+    "storage": "储存条件",
+    "category": "所属分类",
+    "packSizes": "常规包装规格",
+    "availability": "库存状态",
+    "priceRef": "参考价格",
+    "stock": {
+      "in_stock": "现货供应",
+      "low_stock": "库存紧张",
+      "out_of_stock": "需定制 / 缺货"
+    },
+    "details": {
+      "breadcrumbHome": "首页",
+      "breadcrumbProducts": "产品中心",
+      "chemicalInfo": "化学基本信息",
+      "technicalSpecs": "技术规格参数",
+      "overview": "产品概述",
+      "documents": "技术文档下载",
+      "downloadTds": "下载技术规格书 (TDS)",
+      "downloadSds": "下载安全技术说明书 (SDS)",
+      "noDocuments": "对应批次的 TDS 与 SDS 文档可随货提供或联系技术支持获取。",
+      "contactSales": "联系销售团队",
+      "directInquiryTitle": "产品咨询与报价申请",
+      "directInquiryDesc": "请填写所需规格数量与项目周期，我们的科研协调团队将在一个工作日内响应。",
+      "relatedTitle": "相关化合物推荐",
+      "researchUseNotice": "声明：本产品仅限具备资质的研发机构用于实验室科学研究与分析测试，不可用于临床人体用途。"
+    }
+  },
+  "forms": {
+    "fullName": "姓名",
+    "companyName": "公司 / 机构名称",
+    "businessEmail": "企业邮箱",
+    "phone": "联系电话",
+    "subject": "咨询主题",
+    "message": "详细内容",
+    "productName": "产品名称 / 编号",
+    "selectProduct": "选择目录产品（或在下方填写定制要求）",
+    "customProduct": "或填写定制目标分子名称 / CAS 号 / 结构说明",
+    "requiredQuantity": "需求数量",
+    "quantityPlaceholder": "例如：25 mg、1 g、50 g",
+    "projectRequirements": "项目技术要求",
+    "additionalMessage": "补充说明",
+    "attachment": "附件上传（可选 — 支持 PDF、DOCX、PNG/JPG，最大 10MB）",
+    "chooseFile": "选择文件",
+    "removeFile": "移除",
+    "submitInquiry": "提交咨询",
+    "submitQuote": "提交报价申请",
+    "submitting": "正在提交...",
+    "successTitle": "提交成功",
+    "successMessage": "感谢您的咨询，申请编号 {{ref}} 已记录并转交我们的科研支持团队。",
+    "errorFallback": "提交失败，请检查所填内容后重试。",
+    "validation": {
+      "fullNameRequired": "请填写您的姓名。",
+      "emailRequired": "请填写您的企业邮箱地址。",
+      "emailInvalid": "请输入有效的企业邮箱地址。",
+      "subjectRequired": "请填写咨询主题。",
+      "messageRequired": "请填写咨询内容或项目要求。",
+      "requirementsRequired": "请说明您的项目技术要求或所需数量。"
+    }
+  },
+  "pages": {
+    "about": {
+      "bannerTitle": "关于我们",
+      "bannerSubtitle": "以精密化学合成、严谨分析验证与透明项目协作服务全球制药研发。",
+      "expertiseHeading": "科研技术专长",
+      "capabilitiesHeading": "研发合成能力",
+      "infrastructureHeading": "实验室基础设施",
+      "commitmentHeading": "质量承诺"
+    },
+    "services": {
+      "bannerTitle": "核心服务",
+      "bannerSubtitle": "面向药物研发全周期的专业合成化学与分析对照品解决方案。",
+      "deliverablesTitle": "主要交付成果",
+      "discussService": "咨询该项服务"
+    },
+    "rd": {
+      "bannerTitle": "研究与开发",
+      "bannerSubtitle": "以科学为驱动，专注于化学创新。",
+      "equipmentTitle": "核心实验室仪器与研发平台"
+    },
+    "quality": {
+      "bannerTitle": "质量保证",
+      "bannerSubtitle": "严格的内部检验核验、完整技术文档与稳定可靠的样品交付。"
+    },
+    "contact": {
+      "bannerTitle": "联系我们",
+      "bannerSubtitle": "直接与我们的科研及商务协调团队取得联系。",
+      "infoTitle": "企业联系方式",
+      "formTitle": "在线留言咨询",
+      "emailLabel": "综合业务邮箱",
+      "salesEmailLabel": "销售与报价邮箱",
+      "phoneLabel": "联系电话",
+      "addressLabel": "实验室地址"
+    },
+    "quote": {
+      "bannerTitle": "申请报价",
+      "bannerSubtitle": "提交目录产品采购需求、定制合成路线或对照品规格要求。",
+      "formTitle": "产品报价与定制合成表单",
+      "guidanceTitle": "加快报价评估的建议信息",
+      "guidanceItems": [
+        "目标化合物名称、产品 SKU 编号或 CAS 注册号",
+        "所需样品量级（毫克级、克级或百克/公斤级实验室规模）",
+        "最低色谱纯度指标及所需分析检测谱图要求",
+        "期望交期及特定的盐型或同位素标记位点要求"
+      ]
+    },
+    "privacy": {
+      "bannerTitle": "隐私政策",
+      "bannerSubtitle": "Chembros Pharma 对商务咨询数据与匿名化访问统计的处理说明。"
+    },
+    "terms": {
+      "bannerTitle": "条款与条件",
+      "bannerSubtitle": "科研用途规范、报价有效期及商务交付条款。"
+    }
+  },
+  "footer": {
+    "quickLinks": "快速导航",
+    "importantPages": "重要页面",
+    "servicesTitle": "核心服务",
+    "productsTitle": "产品分类",
+    "contactTitle": "联系方式",
+    "socialTitle": "关注我们",
+    "privacyPolicy": "隐私政策",
+    "terms": "条款与条件",
+    "linkedin": "LinkedIn 领英"
+  },
+  "common": {
+    "loading": "正在加载...",
+    "previous": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {{page}} 页 / 共 {{pages}} 页",
+    "clearFilters": "清除筛选"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "brand": {
+    "name": "Chembros Pharma",
+    "subtitle": "Recherche Pharmaceutique et Synthèse Chimique sur Mesure"
+  },
+  "nav": {
+    "home": "Accueil",
+    "about": "À Propos",
+    "services": "Services",
+    "products": "Produits",
+    "allProducts": "Tous les Produits",
+    "rd": "Recherche & Développement",
+    "quality": "Qualité",
+    "contact": "Contact",
+    "requestQuote": "Demander un Devis",
+    "searchPlaceholder": "Rechercher par nom, SKU ou numéro CAS...",
+    "searchButton": "Rechercher",
+    "language": "Langue",
+    "menu": "Menu"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  },
+  "hero": {
+    "headline": "Faire Progresser la Recherche Pharmaceutique par la Chimie de Précision",
+    "description": "Fournir des solutions fiables de synthèse sur mesure, d'étalons d'impuretés et de recherche spécialisée pour les industries pharmaceutiques et biotechnologiques.",
+    "exploreServices": "Découvrir Nos Services",
+    "discussProject": "Discuter de Votre Projet"
+  },
+  "home": {
+    "featuredTitle": "Étalons de Référence et Intermédiaires Vedettes",
+    "featuredSubtitle": "Composés caractérisés accompagnés d'une vérification analytique et d'une documentation technique complète.",
+    "viewAllProducts": "Voir Tout le Catalogue",
+    "aboutTitle": "À Propos de l'Entreprise",
+    "servicesTitle": "Nos Services",
+    "servicesSubtitle": "Synthèse chimique ciblée et support analytique pour la découverte et le développement pharmaceutique.",
+    "whyChooseTitle": "Pourquoi Nous Choisir",
+    "rdTitle": "Recherche & Développement",
+    "qualityTitle": "Assurance Qualité",
+    "processTitle": "Notre Processus de Travail",
+    "learnMore": "En Savoir Plus",
+    "readMore": "Lire la Suite"
+  },
+  "products": {
+    "title": "Catalogue de Produits",
+    "subtitle": "Parcourez nos étalons d'impuretés, nitrosamines, métabolites, composés marqués aux isotopes stables et intermédiaires sur mesure.",
+    "searchPlaceholder": "Rechercher un nom, SKU, numéro CAS ou formule...",
+    "allCategories": "Toutes les Catégories",
+    "allAvailability": "Toute Disponibilité",
+    "alphaFilter": "Filtre A–Z",
+    "allLetters": "Tous",
+    "sortLabel": "Trier par",
+    "sortNewest": "Nouveautés & Sélection",
+    "sortNameAsc": "Nom (A–Z)",
+    "sortNameDesc": "Nom (Z–A)",
+    "sortAvailability": "Disponibilité en Stock",
+    "sortPopular": "Les Plus Consultés",
+    "showingCount": "Affichage de {{count}} sur {{total}} composés",
+    "noResultsTitle": "Aucun composé correspondant trouvé",
+    "noResultsDesc": "Modifiez votre recherche ou vos filtres, ou soumettez une demande de synthèse sur mesure.",
+    "requestCustom": "Demander une Synthèse sur Mesure",
+    "viewDetails": "Voir les Détails",
+    "requestQuote": "Demander un Devis",
+    "sku": "Référence SKU",
+    "cas": "Numéro CAS",
+    "formula": "Formule Brute",
+    "mw": "Masse Molaire",
+    "purity": "Pureté",
+    "appearance": "Aspect",
+    "storage": "Conditions de Stockage",
+    "category": "Catégorie",
+    "packSizes": "Conditionnements Standards",
+    "availability": "Disponibilité",
+    "priceRef": "Prix Indicatif",
+    "stock": {
+      "in_stock": "En Stock",
+      "low_stock": "Stock Limité",
+      "out_of_stock": "Sur Commande / Épuisé"
+    },
+    "details": {
+      "breadcrumbHome": "Accueil",
+      "breadcrumbProducts": "Produits",
+      "chemicalInfo": "Informations Chimiques",
+      "technicalSpecs": "Spécifications Techniques",
+      "overview": "Présentation du Produit",
+      "documents": "Documentation Technique",
+      "downloadTds": "Télécharger la Fiche Technique (TDS)",
+      "downloadSds": "Télécharger la Fiche de Sécurité (FDS / SDS)",
+      "noDocuments": "Les fiches techniques et de sécurité spécifiques au lot sont fournies sur demande ou à l'expédition.",
+      "contactSales": "Contacter les Ventes",
+      "directInquiryTitle": "Demande d'Information et de Devis Produit",
+      "directInquiryDesc": "Indiquez la quantité souhaitée et vos délais. Notre équipe scientifique vous répond sous un jour ouvré.",
+      "relatedTitle": "Composés Associés",
+      "researchUseNotice": "Avertissement : Fourni exclusivement pour la recherche en laboratoire et le développement analytique par des professionnels qualifiés."
+    }
+  },
+  "forms": {
+    "fullName": "Nom Complet",
+    "companyName": "Nom de l'Entreprise",
+    "businessEmail": "E-mail Professionnel",
+    "phone": "Numéro de Téléphone",
+    "subject": "Objet",
+    "message": "Message",
+    "productName": "Nom du Produit / Référence",
+    "selectProduct": "Sélectionner un produit du catalogue (ou préciser ci-dessous)",
+    "customProduct": "Ou préciser une molécule sur mesure / CAS / structure",
+    "requiredQuantity": "Quantité Requise",
+    "quantityPlaceholder": "ex. : 25 mg, 1 g, 50 g",
+    "projectRequirements": "Exigences du Projet",
+    "additionalMessage": "Message Complémentaire",
+    "attachment": "Pièce Jointe (Optionnel — PDF, DOCX, PNG/JPG max. 10 Mo)",
+    "chooseFile": "Choisir un Fichier",
+    "removeFile": "Supprimer",
+    "submitInquiry": "Envoyer la Demande",
+    "submitQuote": "Envoyer la Demande de Devis",
+    "submitting": "Envoi en cours...",
+    "successTitle": "Demande Enregistrée",
+    "successMessage": "Merci. Votre référence {{ref}} a été transmise à notre équipe scientifique.",
+    "errorFallback": "Impossible d'envoyer la demande. Veuillez vérifier vos informations et réessayer.",
+    "validation": {
+      "fullNameRequired": "Veuillez saisir votre nom complet.",
+      "emailRequired": "Veuillez saisir votre e-mail professionnel.",
+      "emailInvalid": "Veuillez saisir une adresse e-mail professionnelle valide.",
+      "subjectRequired": "Veuillez indiquer l'objet de votre demande.",
+      "messageRequired": "Veuillez saisir votre message ou vos besoins.",
+      "requirementsRequired": "Veuillez décrire les exigences du projet ou la quantité souhaitée."
+    }
+  },
+  "pages": {
+    "about": {
+      "bannerTitle": "À Propos de Nous",
+      "bannerSubtitle": "Synthèse chimique de précision, rigueur analytique et partenariats scientifiques durables.",
+      "expertiseHeading": "Expertise Scientifique",
+      "capabilitiesHeading": "Capacités de Recherche",
+      "infrastructureHeading": "Infrastructure de Laboratoire",
+      "commitmentHeading": "Engagement Qualité"
+    },
+    "services": {
+      "bannerTitle": "Nos Services",
+      "bannerSubtitle": "Solutions complètes de chimie de synthèse et d'étalons analytiques adaptées aux échéances pharmaceutiques.",
+      "deliverablesTitle": "Livrables Clés",
+      "discussService": "Discuter de ce Service"
+    },
+    "rd": {
+      "bannerTitle": "Recherche & Développement",
+      "bannerSubtitle": "Guidés par la Science. Centrés sur l'Innovation.",
+      "equipmentTitle": "Équipements et Capacités de Laboratoire"
+    },
+    "quality": {
+      "bannerTitle": "Assurance Qualité",
+      "bannerSubtitle": "Vérification analytique, documentation structurée et livrables fiables."
+    },
+    "contact": {
+      "bannerTitle": "Contactez-Nous",
+      "bannerSubtitle": "Échangez directement avec notre équipe de coordination scientifique et commerciale.",
+      "infoTitle": "Coordonnées de l'Entreprise",
+      "formTitle": "Envoyer un Message",
+      "emailLabel": "Demandes Générales",
+      "salesEmailLabel": "Ventes & Devis",
+      "phoneLabel": "Téléphone",
+      "addressLabel": "Adresse du Laboratoire"
+    },
+    "quote": {
+      "bannerTitle": "Demander un Devis",
+      "bannerSubtitle": "Soumettez vos besoins en produits catalogue, synthèses sur mesure ou étalons de référence.",
+      "formTitle": "Formulaire de Devis et Synthèse sur Mesure",
+      "guidanceTitle": "Informations Utiles pour Accélérer Votre Devis",
+      "guidanceItems": [
+        "Nom du composé, SKU du catalogue ou numéro CAS",
+        "Quantité cible (mg, g ou échelle laboratoire jusqu'au kilogramme)",
+        "Pureté chromatographique minimale et dossier analytique requis",
+        "Délais souhaités ou spécifications de sel / marquage isotopique"
+      ]
+    },
+    "privacy": {
+      "bannerTitle": "Politique de Confidentialité",
+      "bannerSubtitle": "Gestion des données professionnelles et mesure d'audience respectueuse de la vie privée."
+    },
+    "terms": {
+      "bannerTitle": "Conditions Générales",
+      "bannerSubtitle": "Conditions d'utilisation en recherche, validité des devis et dispositions commerciales."
+    }
+  },
+  "footer": {
+    "quickLinks": "Liens Rapides",
+    "importantPages": "Pages Importantes",
+    "servicesTitle": "Services",
+    "productsTitle": "Produits",
+    "contactTitle": "Coordonnées",
+    "socialTitle": "Réseaux",
+    "privacyPolicy": "Politique de Confidentialité",
+    "terms": "Conditions Générales",
+    "linkedin": "LinkedIn"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "clearFilters": "Réinitialiser les Filtres"
+  }
+}

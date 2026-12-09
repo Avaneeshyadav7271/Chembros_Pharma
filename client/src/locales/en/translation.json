@@ -1,0 +1,204 @@
+{
+  "brand": {
+    "name": "Chembros Pharma",
+    "subtitle": "Pharmaceutical Research & Custom Chemical Synthesis"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "services": "Services",
+    "products": "Products",
+    "allProducts": "All Products",
+    "rd": "Research & Development",
+    "quality": "Quality",
+    "contact": "Contact Us",
+    "requestQuote": "Request a Quote",
+    "searchPlaceholder": "Search by compound name, SKU, or CAS number...",
+    "searchButton": "Search",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  },
+  "hero": {
+    "headline": "Advancing Pharmaceutical Research Through Precision Chemistry",
+    "description": "Delivering reliable custom synthesis, impurity standards, and specialized research solutions for pharmaceutical and biotechnology industries.",
+    "exploreServices": "Explore Our Services",
+    "discussProject": "Discuss Your Project"
+  },
+  "home": {
+    "featuredTitle": "Featured Reference Standards & Intermediates",
+    "featuredSubtitle": "Well-characterized compounds supported by analytical verification and technical documentation.",
+    "viewAllProducts": "View Full Catalogue",
+    "aboutTitle": "About Company",
+    "servicesTitle": "Our Services",
+    "servicesSubtitle": "Focused chemical synthesis and analytical support across pharmaceutical discovery and development.",
+    "whyChooseTitle": "Why Choose Us",
+    "rdTitle": "Research & Development",
+    "qualityTitle": "Quality Assurance",
+    "processTitle": "Working Process",
+    "learnMore": "Learn More",
+    "readMore": "Read More"
+  },
+  "products": {
+    "title": "Product Catalogue",
+    "subtitle": "Browse characterized impurity reference standards, nitrosamine standards, metabolites, stable-isotope labeled compounds, and custom intermediates.",
+    "searchPlaceholder": "Search compound name, SKU, CAS number, or formula...",
+    "allCategories": "All Categories",
+    "allAvailability": "All Availability",
+    "alphaFilter": "Filter A–Z",
+    "allLetters": "All",
+    "sortLabel": "Sort by",
+    "sortNewest": "Featured & Newest",
+    "sortNameAsc": "Name (A–Z)",
+    "sortNameDesc": "Name (Z–A)",
+    "sortAvailability": "Stock Availability",
+    "sortPopular": "Most Viewed",
+    "showingCount": "Showing {{count}} of {{total}} compounds",
+    "noResultsTitle": "No matching compounds found",
+    "noResultsDesc": "Adjust your search query or filters, or submit a custom synthesis inquiry for unlisted compounds.",
+    "requestCustom": "Request Custom Synthesis",
+    "viewDetails": "View Details",
+    "requestQuote": "Request Quote",
+    "sku": "SKU",
+    "cas": "CAS Number",
+    "formula": "Mol. Formula",
+    "mw": "Mol. Weight",
+    "purity": "Purity",
+    "appearance": "Appearance",
+    "storage": "Storage Condition",
+    "category": "Category",
+    "packSizes": "Standard Pack Sizes",
+    "availability": "Availability",
+    "priceRef": "Reference Price",
+    "stock": {
+      "in_stock": "In Stock",
+      "low_stock": "Low Stock",
+      "out_of_stock": "Made to Order / Out of Stock"
+    },
+    "details": {
+      "breadcrumbHome": "Home",
+      "breadcrumbProducts": "Products",
+      "chemicalInfo": "Chemical Information",
+      "technicalSpecs": "Technical Specifications",
+      "overview": "Product Overview",
+      "documents": "Technical Documentation",
+      "downloadTds": "Download Technical Data Sheet (TDS)",
+      "downloadSds": "Download Safety Data Sheet (SDS)",
+      "noDocuments": "Batch-specific Technical & Safety Data Sheets are supplied upon request or shipment.",
+      "contactSales": "Contact Sales",
+      "directInquiryTitle": "Product Inquiry & Quotation Request",
+      "directInquiryDesc": "Submit your required quantity and project timeline for this compound. Our scientific team responds within one business day.",
+      "relatedTitle": "Related Compounds",
+      "researchUseNotice": "Notice: Supplied strictly for laboratory research, analytical testing, and R&D use by qualified organizations."
+    }
+  },
+  "forms": {
+    "fullName": "Full Name",
+    "companyName": "Company Name",
+    "businessEmail": "Business Email",
+    "phone": "Phone Number",
+    "subject": "Subject",
+    "message": "Message",
+    "productName": "Product Name / Reference",
+    "selectProduct": "Select a catalog product (or leave custom below)",
+    "customProduct": "Or specify custom molecule / CAS / structure notes",
+    "requiredQuantity": "Required Quantity",
+    "quantityPlaceholder": "e.g., 25 mg, 1 g, 50 g",
+    "projectRequirements": "Project Requirements",
+    "additionalMessage": "Additional Message",
+    "attachment": "File Attachment (Optional — Structure PDF, DOCX, PNG/JPG up to 10MB)",
+    "chooseFile": "Choose File",
+    "removeFile": "Remove",
+    "submitInquiry": "Submit Inquiry",
+    "submitQuote": "Submit Quote Request",
+    "submitting": "Submitting...",
+    "successTitle": "Submission Received",
+    "successMessage": "Thank you. Reference {{ref}} has been recorded and forwarded to our scientific team.",
+    "errorFallback": "Unable to submit your request. Please verify your entries and try again.",
+    "validation": {
+      "fullNameRequired": "Please enter your full name.",
+      "emailRequired": "Please enter your business email address.",
+      "emailInvalid": "Please enter a valid business email address.",
+      "subjectRequired": "Please enter a subject for your inquiry.",
+      "messageRequired": "Please enter your message or requirements.",
+      "requirementsRequired": "Please describe your project requirements or target quantity."
+    }
+  },
+  "pages": {
+    "about": {
+      "bannerTitle": "About Us",
+      "bannerSubtitle": "Precision chemical synthesis, analytical rigor, and dedicated research partnerships.",
+      "expertiseHeading": "Scientific Expertise",
+      "capabilitiesHeading": "Research Capabilities",
+      "infrastructureHeading": "Laboratory Infrastructure",
+      "commitmentHeading": "Commitment to Quality"
+    },
+    "services": {
+      "bannerTitle": "Our Services",
+      "bannerSubtitle": "Comprehensive synthetic chemistry and analytical reference solutions tailored to pharmaceutical timelines.",
+      "deliverablesTitle": "Key Deliverables",
+      "discussService": "Discuss This Service"
+    },
+    "rd": {
+      "bannerTitle": "Research & Development",
+      "bannerSubtitle": "Driven by Science. Focused on Innovation.",
+      "equipmentTitle": "Key Laboratory Capabilities & Instrumentation"
+    },
+    "quality": {
+      "bannerTitle": "Quality Assurance",
+      "bannerSubtitle": "Analytical verification, clear documentation, and reliable deliverables."
+    },
+    "contact": {
+      "bannerTitle": "Contact Us",
+      "bannerSubtitle": "Connect directly with our scientific and commercial coordination team.",
+      "infoTitle": "Company Contact Details",
+      "formTitle": "Send Us a Message",
+      "emailLabel": "General Inquiries",
+      "salesEmailLabel": "Sales & Quotations",
+      "phoneLabel": "Telephone",
+      "addressLabel": "Laboratory Address"
+    },
+    "quote": {
+      "bannerTitle": "Request a Quote",
+      "bannerSubtitle": "Submit target product details, custom synthesis routes, or reference standard requirements.",
+      "formTitle": "Quotation & Custom Synthesis Form",
+      "guidanceTitle": "What Helps Us Quote Faster",
+      "guidanceItems": [
+        "Compound name, catalog SKU, or CAS registry number",
+        "Target quantity (mg, g, or multi-hundred-gram laboratory scale)",
+        "Minimum chromatographic purity and analytical data package requirements",
+        "Preferred delivery timeline or salt/isotopic specifications"
+      ]
+    },
+    "privacy": {
+      "bannerTitle": "Privacy Policy",
+      "bannerSubtitle": "How Chembros Pharma handles business inquiry records and privacy-conscious site metrics."
+    },
+    "terms": {
+      "bannerTitle": "Terms and Conditions",
+      "bannerSubtitle": "Research use guidelines, quotation terms, and commercial conditions."
+    }
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "importantPages": "Important Pages",
+    "servicesTitle": "Services",
+    "productsTitle": "Products",
+    "contactTitle": "Contact Information",
+    "socialTitle": "Connect With Us",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "linkedin": "LinkedIn"
+  },
+  "common": {
+    "loading": "Loading...",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "clearFilters": "Clear Filters"
+  }
+}

@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', 'Manrope', Arial, sans-serif;
+    color: #303B46;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'Inter', Arial, sans-serif;
+    color: #183153;
+  }
+}
+
+@layer components {
+  .container-corporate {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#315B85] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#264869] focus:outline-none focus:ring-2 focus:ring-[#315B85]/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-navy {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#183153] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#122641] focus:outline-none focus:ring-2 focus:ring-[#183153]/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded border border-[#E3E8ED] bg-white px-5 py-2.5 text-sm font-medium text-[#183153] transition-colors hover:border-[#315B85] hover:text-[#315B85] focus:outline-none focus:ring-2 focus:ring-[#315B85]/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input-corporate {
+    @apply w-full rounded border border-[#E3E8ED] bg-white px-3.5 py-2.5 text-sm text-[#303B46] placeholder-[#687583] transition-colors focus:border-[#315B85] focus:outline-none focus:ring-1 focus:ring-[#315B85];
+  }
+
+  .card-corporate {
+    @apply rounded border border-[#E3E8ED] bg-white shadow-subtle;
+  }
+
+  .section-heading-bar {
+    @apply border-b border-[#E3E8ED] pb-3 relative;
+  }
+
+  .section-heading-bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    background-color: #4D8985;
+  }
+}

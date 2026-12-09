@@ -1,0 +1,258 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
+import api from '../../services/api.js';
+import { useSite } from '../../context/SiteContext.jsx';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
+import { getLocalizedValue } from '../../utils/formatters.js';
+import SeoHead from '../../components/common/SeoHead.jsx';
+import ProductCard from '../../components/public/ProductCard.jsx';
+import LoadingSpinner from '../../components/common/LoadingSpinner.jsx';
+import Pagination from '../../components/common/Pagination.jsx';
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const ProductsPage = () => {
+  const { t } = useTranslation();
+  const { categories } = useSite();
+  const { currentLang, buildPath } = useLocalizedPath();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
+  const [loading, setLoading] = useState(true);
+
+  const search = searchParams.get('search') || '';
+  const category = searchParams.get('category') || '';
+  const stockStatus = searchParams.get('stockStatus') || '';
+  const letter = searchParams.get('letter') || '';
+  const sort = searchParams.get('sort') || 'newest';
+  const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
+
+  const [searchInput, setSearchInput] = useState(search);
+
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.get('/products', {
+        params: {
+          search: search || undefined,
+          category: category || undefined,
+          stockStatus: stockStatus || undefined,
+          letter: letter || undefined,
+          sort,
+          page,
+          limit: 12
+        }
+      });
+      setProducts(data.products || []);
+      setPagination(data.pagination || { total: 0, page: 1, pages: 1 });
+    } catch {
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, category, stockStatus, letter, sort, page]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const updateParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+    if (key !== 'page') {
+      next.delete('page');
+    }
+    setSearchParams(next);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    updateParam('search', searchInput.trim());
+  };
+
+  const clearFilters = () => {
+    setSearchInput('');
+    setSearchParams({});
+  };
+
+  const hasFilters = Boolean(search || category || stockStatus || letter || sort !== 'newest');
+
+  return (
+    <>
+      <SeoHead title={t('products.title')} description={t('products.subtitle')} />
+
+      <section className="bg-[#183153] py-12 text-white">
+        <div className="container-corporate">
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">{t('products.title')}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-200">{t('products.subtitle')}</p>
+        </div>
+      </section>
+
+      <section className="border-b border-[#E3E8ED] bg-[#F5F7F9] py-4">
+        <div className="container-corporate">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-2 text-xs font-semibold uppercase tracking-wide text-[#183153]">
+              {t('products.alphaFilter')}:
+            </span>
+            <button
+              type="button"
+              onClick={() => updateParam('letter', '')}
+              className={`min-h-[32px] rounded border px-2.5 py-1 text-xs font-semibold transition-colors sm:min-h-[28px] sm:px-2 ${
+                !letter
+                  ? 'border-[#183153] bg-[#183153] text-white'
+                  : 'border-[#E3E8ED] bg-white text-[#303B46] hover:border-[#315B85]'
+              }`}
+            >
+              {t('products.allLetters')}
+            </button>
+            {ALPHABET.map((char) => (
+              <button
+                key={char}
+                type="button"
+                onClick={() => updateParam('letter', letter === char ? '' : char)}
+                className={`min-h-[32px] min-w-[32px] rounded border px-1.5 py-1 text-xs font-semibold transition-colors sm:min-h-[28px] sm:min-w-[28px] ${
+                  letter === char
+                    ? 'border-[#183153] bg-[#183153] text-white'
+                    : 'border-[#E3E8ED] bg-white text-[#303B46] hover:border-[#315B85]'
+                }`}
+              >
+                {char}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-10">
+        <div className="container-corporate">
+          {/* Search and Filter Controls */}
+          <div className="card-corporate mb-8 p-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <form onSubmit={handleSearchSubmit} className="flex sm:col-span-2 lg:col-span-5">
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder={t('products.searchPlaceholder')}
+                  className="input-corporate min-w-0 rounded-r-none border-r-0"
+                />
+                <button type="submit" aria-label={t('nav.searchButton')} className="btn-primary shrink-0 rounded-l-none px-4">
+                  <Search className="h-4 w-4" />
+                </button>
+              </form>
+
+              <div className="sm:col-span-2 lg:col-span-3">
+                <select
+                  value={category}
+                  onChange={(e) => updateParam('category', e.target.value)}
+                  className="input-corporate"
+                  aria-label={t('products.category')}
+                >
+                  <option value="">{t('products.allCategories')}</option>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.slug}>
+                      {getLocalizedValue(cat.translations, currentLang, 'name')}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="lg:col-span-2">
+                <select
+                  value={stockStatus}
+                  onChange={(e) => updateParam('stockStatus', e.target.value)}
+                  className="input-corporate"
+                  aria-label={t('products.availability')}
+                >
+                  <option value="">{t('products.allAvailability')}</option>
+                  <option value="in_stock">{t('products.stock.in_stock')}</option>
+                  <option value="low_stock">{t('products.stock.low_stock')}</option>
+                  <option value="out_of_stock">{t('products.stock.out_of_stock')}</option>
+                </select>
+              </div>
+
+              <div className="lg:col-span-2">
+                <select
+                  value={sort}
+                  onChange={(e) => updateParam('sort', e.target.value)}
+                  className="input-corporate"
+                  aria-label={t('products.sortLabel')}
+                >
+                  <option value="newest">{t('products.sortNewest')}</option>
+                  <option value="name_asc">{t('products.sortNameAsc')}</option>
+                  <option value="name_desc">{t('products.sortNameDesc')}</option>
+                  <option value="availability">{t('products.sortAvailability')}</option>
+                  <option value="popular">{t('products.sortPopular')}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E3E8ED] pt-3 text-xs text-[#687583]">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#315B85]" />
+                <span>
+                  {t('products.showingCount', { count: products.length, total: pagination.total || 0 })}
+                </span>
+              </div>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-1 font-semibold text-[#315B85] hover:text-[#183153]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>{t('common.clearFilters')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {loading ? (
+            <LoadingSpinner />
+          ) : products.length === 0 ? (
+            <div className="card-corporate px-4 py-14 text-center">
+              <h2 className="text-lg font-semibold text-[#183153]">{t('products.noResultsTitle')}</h2>
+              <p className="mx-auto mt-2 max-w-lg text-sm text-[#687583]">{t('products.noResultsDesc')}</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                {hasFilters && (
+                  <button type="button" onClick={clearFilters} className="btn-outline">
+                    {t('common.clearFilters')}
+                  </button>
+                )}
+                <Link to={buildPath('/request-quote')} className="btn-primary">
+                  {t('products.requestCustom')}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {products.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+              </div>
+              <Pagination
+                page={pagination.page}
+                pages={pagination.pages}
+                onPageChange={(nextPage) => updateParam('page', String(nextPage))}
+              />
+            </>
+          )}
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default ProductsPage;
