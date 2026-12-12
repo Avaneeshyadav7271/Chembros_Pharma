@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Building2, CheckCircle2, Globe, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api from '../../services/api.js';
 import { useSite } from '../../context/SiteContext.jsx';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
-import { getLocalizedText } from '../../utils/formatters.js';
+import { getLocalizedText, safeHref } from '../../utils/formatters.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
 
 const ContactPage = () => {
@@ -33,14 +33,16 @@ const ContactPage = () => {
   }, [searchParams]);
 
   const company = content?.companyInfo || {};
-  const address = getLocalizedText(
-    company.address,
-    currentLang,
-    'Plot No. 91/4, Jeevana Nagar, Wazirpur Road, Nehar Par, Old Faridabad'
-  );
-  const phone = company.phone || '+91 99716 29176';
-  const email = company.email || 'chembrospharma@gmail.com';
-  const salesEmail = company.salesEmail || company.email || 'chembrospharma@gmail.com';
+  const companyName = company.name || t('brand.name');
+  const address = getLocalizedText(company.address, currentLang, '').trim();
+  const phone = String(company.phone || '').trim();
+  const email = company.email || 'enquiries@chembrospharma.com';
+  const salesEmail = company.salesEmail || '';
+  const website = safeHref(company.socialLinks?.website, {
+    allowRelative: false,
+    fallback: 'https://www.chembrospharma.com'
+  });
+  const websiteDisplay = website.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   const cleanTel = phone.replace(/[^+\d]/g, '');
 
   const handleSubmit = async (e) => {
@@ -93,78 +95,113 @@ const ContactPage = () => {
     <>
       <SeoHead title={t('pages.contact.bannerTitle')} description={t('pages.contact.bannerSubtitle')} />
 
-      <section className="bg-[#183153] py-12 text-white">
+      <section className="bg-[#1F2430] py-12 text-white">
         <div className="container-corporate">
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">{t('pages.contact.bannerTitle')}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-200">{t('pages.contact.bannerSubtitle')}</p>
+          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{t('pages.contact.bannerTitle')}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#D0D5DD]">{t('pages.contact.bannerSubtitle')}</p>
         </div>
       </section>
 
       <section className="bg-white py-14">
         <div className="container-corporate grid gap-10 lg:grid-cols-12">
           <div className="min-w-0 space-y-5 lg:col-span-5">
-            <h2 className="section-heading-bar text-xl font-bold text-[#183153]">
+            <h2 className="section-heading-bar font-display text-xl font-bold text-[#1F2430]">
               {t('pages.contact.infoTitle')}
             </h2>
 
-            <div className="card-corporate divide-y divide-[#E3E8ED]">
+            <div className="card-corporate divide-y divide-[#E4E7EC]">
               <div className="flex items-start gap-3.5 p-4">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#4D8985]" />
+                <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#D7262E]" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#183153]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
+                    {t('pages.contact.companyLabel', { defaultValue: 'Company Name' })}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-[#1F2430]">{companyName}</p>
+                </div>
+              </div>
+
+              {website && (
+                <div className="flex items-start gap-3.5 p-4">
+                  <Globe className="mt-0.5 h-5 w-5 shrink-0 text-[#D7262E]" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
+                      {t('pages.contact.websiteLabel', { defaultValue: 'Website' })}
+                    </p>
+                    <a
+                      href={website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 block break-all text-sm text-[#D7262E] hover:underline sm:break-normal"
+                    >
+                      {websiteDisplay}
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-start gap-3.5 p-4">
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#D7262E]" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
                     {t('pages.contact.emailLabel')}
                   </p>
                   <a
                     href={`mailto:${email}`}
-                    className="mt-1 block break-all text-sm text-[#315B85] hover:underline sm:break-normal"
+                    className="mt-1 block break-all text-sm text-[#D7262E] hover:underline sm:break-normal"
                   >
                     {email}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5 p-4">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#315B85]" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#183153]">
-                    {t('pages.contact.salesEmailLabel')}
-                  </p>
-                  <a
-                    href={`mailto:${salesEmail}`}
-                    className="mt-1 block break-all text-sm text-[#315B85] hover:underline sm:break-normal"
-                  >
-                    {salesEmail}
-                  </a>
+              {salesEmail && salesEmail.toLowerCase() !== email.toLowerCase() && (
+                <div className="flex items-start gap-3.5 p-4">
+                  <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#1F2430]" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
+                      {t('pages.contact.salesEmailLabel')}
+                    </p>
+                    <a
+                      href={`mailto:${salesEmail}`}
+                      className="mt-1 block break-all text-sm text-[#D7262E] hover:underline sm:break-normal"
+                    >
+                      {salesEmail}
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="flex items-start gap-3.5 p-4">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#4D8985]" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#183153]">
-                    {t('pages.contact.phoneLabel')}
-                  </p>
-                  <a href={`tel:${cleanTel}`} className="mt-1 block text-sm text-[#303B46] hover:text-[#315B85]">
-                    {phone}
-                  </a>
+              {phone && cleanTel && (
+                <div className="flex items-start gap-3.5 p-4">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#D7262E]" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
+                      {t('pages.contact.phoneLabel')}
+                    </p>
+                    <a href={`tel:${cleanTel}`} className="mt-1 block text-sm text-[#1F2430] hover:text-[#D7262E]">
+                      {phone}
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="flex items-start gap-3.5 p-4">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#4D8985]" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#183153]">
-                    {t('pages.contact.addressLabel')}
-                  </p>
-                  <p className="mt-1 break-words text-sm leading-relaxed text-[#303B46]">{address}</p>
+              {address && (
+                <div className="flex items-start gap-3.5 p-4">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D7262E]" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#1F2430]">
+                      {t('pages.contact.addressLabel')}
+                    </p>
+                    <p className="mt-1 break-words text-sm leading-relaxed text-[#5B6270]">{address}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
           <div className="min-w-0 lg:col-span-7">
             <div className="card-corporate p-5 sm:p-8">
-              <h2 className="section-heading-bar mb-6 text-xl font-bold text-[#183153]">
+              <h2 className="section-heading-bar mb-6 font-display text-xl font-bold text-[#1F2430]">
                 {t('pages.contact.formTitle')}
               </h2>
 
@@ -173,18 +210,18 @@ const ContactPage = () => {
                   <div
                     className={`flex items-start gap-2 rounded border px-4 py-3 text-sm ${
                       feedback.type === 'success'
-                        ? 'border-[#4D8985]/40 bg-[#4D8985]/10 text-[#183153]'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                         : 'border-red-300 bg-red-50 text-red-800'
                     }`}
                   >
-                    {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4D8985]" />}
+                    {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />}
                     <span>{feedback.text}</span>
                   </div>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.fullName')} *
                     </label>
                     <input
@@ -196,7 +233,7 @@ const ContactPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.companyName')}
                     </label>
                     <input
@@ -207,7 +244,7 @@ const ContactPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.businessEmail')} *
                     </label>
                     <input
@@ -219,7 +256,7 @@ const ContactPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.phone')}
                     </label>
                     <input
@@ -232,7 +269,7 @@ const ContactPage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.subject')} *
                   </label>
                   <input
@@ -245,7 +282,7 @@ const ContactPage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.message')} *
                   </label>
                   <textarea

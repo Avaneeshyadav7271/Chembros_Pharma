@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 
 const specificationItemSchema = new mongoose.Schema(
   {
-    label: { type: String, required: true, trim: true },
-    value: { type: String, required: true, trim: true }
+    label: { type: String, required: true, trim: true, maxlength: 160 },
+    value: { type: String, required: true, trim: true, maxlength: 500 }
   },
   { _id: false }
 );
@@ -12,7 +12,7 @@ const productTranslationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 220 },
     shortDescription: { type: String, default: '', trim: true, maxlength: 500 },
-    description: { type: String, default: '', trim: true },
+    description: { type: String, default: '', trim: true, maxlength: 8000 },
     specifications: { type: [specificationItemSchema], default: [] }
   },
   { _id: false }
@@ -36,9 +36,19 @@ const productDocumentSchema = new mongoose.Schema(
   { _id: false }
 );
 
+export const getDefaultLowStockThreshold = () => {
+  const parsed = Number(process.env.LOW_STOCK_THRESHOLD ?? 5);
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 5;
+};
+
 export const computeStockStatus = (quantity, minStockLevel) => {
   const qty = Number(quantity) || 0;
-  const min = Number(minStockLevel) || 0;
+  const fallback = getDefaultLowStockThreshold();
+  const min =
+    minStockLevel === undefined || minStockLevel === null || !Number.isFinite(Number(minStockLevel))
+      ? fallback
+      : Math.max(0, Number(minStockLevel));
+
   if (qty <= 0) return 'out_of_stock';
   if (qty <= min) return 'low_stock';
   return 'in_stock';
@@ -51,14 +61,16 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Product SKU is required'],
       unique: true,
       uppercase: true,
-      trim: true
+      trim: true,
+      maxlength: 80
     },
     slug: {
       type: String,
       required: [true, 'Product slug is required'],
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      maxlength: 180
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -71,16 +83,16 @@ const productSchema = new mongoose.Schema(
       fr: { type: productTranslationSchema, required: true },
       zh: { type: productTranslationSchema, required: true }
     },
-    casNumber: { type: String, default: '', trim: true, index: true },
-    molecularFormula: { type: String, default: '', trim: true },
-    molecularWeight: { type: String, default: '', trim: true },
-    purity: { type: String, default: '', trim: true },
-    appearance: { type: String, default: '', trim: true },
-    storageCondition: { type: String, default: '', trim: true },
+    casNumber: { type: String, default: '', trim: true, maxlength: 80, index: true },
+    molecularFormula: { type: String, default: '', trim: true, maxlength: 120 },
+    molecularWeight: { type: String, default: '', trim: true, maxlength: 80 },
+    purity: { type: String, default: '', trim: true, maxlength: 120 },
+    appearance: { type: String, default: '', trim: true, maxlength: 160 },
+    storageCondition: { type: String, default: '', trim: true, maxlength: 200 },
     packSizes: { type: [String], default: ['10 mg', '25 mg', '50 mg', '100 mg'] },
     images: { type: [productImageSchema], default: [] },
     price: { type: Number, min: 0, default: null },
-    currency: { type: String, default: 'USD', trim: true },
+    currency: { type: String, default: 'USD', trim: true, maxlength: 12 },
     showPrice: { type: Boolean, default: false },
     quantity: {
       type: Number,
@@ -92,7 +104,7 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [0, 'Minimum stock level cannot be negative'],
-      default: 5
+      default: () => getDefaultLowStockThreshold()
     },
     stockStatus: {
       type: String,
@@ -113,10 +125,6 @@ const productSchema = new mongoose.Schema(
       default: false,
       index: true
     },
-    viewCount: {
-      type: Number,
-      default: 0
-    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Admin',
@@ -131,9 +139,8 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-productSchema.pre('save', function updateStockStatus(next) {
+productSchema.pre('save', async function updateStockStatus() {
   this.stockStatus = computeStockStatus(this.quantity, this.minStockLevel);
-  next();
 });
 
 productSchema.index({

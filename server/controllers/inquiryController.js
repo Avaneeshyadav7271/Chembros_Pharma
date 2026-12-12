@@ -1,10 +1,14 @@
 import Inquiry from '../models/Inquiry.js';
 import Product from '../models/Product.js';
-import Notification from '../models/Notification.js';
-import WebsiteContent from '../models/WebsiteContent.js';
 import AppError from '../utils/AppError.js';
-import { uploadBuffer, deleteStoredAsset } from '../services/storageService.js';
-import { sendInquiryNotificationEmail } from '../services/emailService.js';
+import {
+  uploadBuffer,
+  deleteStoredAsset,
+  resolvePrivateAttachmentPath,
+  getPrivateAttachmentDownloadUrl,
+  sanitizeDisplayFilename
+} from '../services/storageService.js';
+import { logSecurityEvent } from '../utils/securityLogger.js';
 
 export const submitInquiry = async (req, res, next) => {
   try {
@@ -12,48 +16,40 @@ export const submitInquiry = async (req, res, next) => {
     let productDoc = null;
 
     if (req.body.product && /^[0-9a-fA-F]{24}$/.test(String(req.body.product))) {
-      productDoc = await Product.findById(req.body.product).select('_id sku translations');
+      productDoc = await Product.findOne({ _id: req.body.product, status: 'active' }).select('_id sku translations');
     }
 
     let attachment = {};
     if (req.file) {
-      attachment = await uploadBuffer(req.file, 'inquiries/attachments', 'raw');
+      attachment = await uploadBuffer(req.file, 'inquiries/attachments', 'raw', { privateStorage: true });
     }
 
     const inquiry = await Inquiry.create({
       type,
-      fullName: req.body.fullName,
-      companyName: req.body.companyName || '',
-      email: req.body.email,
-      phone: req.body.phone || '',
-      subject: req.body.subject || '',
+      fullName: String(req.body.fullName || '').trim().slice(0, 150),
+      companyName: String(req.body.companyName || '').trim().slice(0, 180),
+      email: String(req.body.email || '').trim().toLowerCase().slice(0, 180),
+      phone: String(req.body.phone || '').trim().slice(0, 40),
+      subject: String(req.body.subject || '').trim().slice(0, 250),
       product: productDoc ? productDoc._id : null,
-      productName: req.body.productName || productDoc?.translations?.en?.name || '',
-      requiredQuantity: req.body.requiredQuantity || '',
-      projectRequirements: req.body.projectRequirements || '',
-      message: req.body.message || '',
+      productName: String(req.body.productName || productDoc?.translations?.en?.name || '').trim().slice(0, 250),
+      requiredQuantity: String(req.body.requiredQuantity || '').trim().slice(0, 120),
+      projectRequirements: String(req.body.projectRequirements || '').trim().slice(0, 4000),
+      message: String(req.body.message || '').trim().slice(0, 4000),
       attachment,
       language: ['en', 'fr', 'zh'].includes(req.body.language) ? req.body.language : 'en'
     });
 
-    await Notification.create({
-      type: 'new_inquiry',
-      title: `New ${type === 'quote' ? 'Quote Request' : 'Inquiry'}: ${inquiry.inquiryNumber}`,
-      message: `${inquiry.fullName} (${inquiry.companyName || inquiry.email}) submitted a ${type} request.`,
-      link: '/admin/inquiries',
-      referenceId: String(inquiry._id)
-    });
-
-    const siteConfig = await WebsiteContent.findOne({ key: 'primary' }).select('settings companyInfo').lean();
-    const shouldNotify = siteConfig?.settings?.notifications?.emailOnInquiry !== false;
-    const recipientEmail =
-      siteConfig?.settings?.notifications?.notificationEmail ||
-      siteConfig?.companyInfo?.email ||
-      process.env.COMPANY_NOTIFICATION_EMAIL;
-
-    if (shouldNotify && recipientEmail) {
-      sendInquiryNotificationEmail({ inquiry, recipientEmail }).catch(() => {});
+    if (inquiry.attachment?.storageKey) {
+      inquiry.attachment.url = `/api/inquiries/${inquiry._id}/attachment`;
+      await inquiry.save();
     }
+
+    logSecurityEvent({
+      event: 'public_inquiry_submitted',
+      req,
+      details: { inquiryId: String(inquiry._id), type: inquiry.type }
+    });
 
     return res.status(201).json({
       success: true,
@@ -76,40 +72,38 @@ export const getAdminInquiries = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     const filter = {};
-    if (req.query.status && ['new', 'in_progress', 'responded', 'completed', 'rejected'].includes(req.query.status)) {
-      filter.status = req.query.status;
-    }
     if (req.query.type && ['contact', 'quote'].includes(req.query.type)) {
       filter.type = req.query.type;
     }
     if (req.query.search) {
-      const q = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = { $regex: q, $options: 'i' };
-      filter.$or = [
-        { inquiryNumber: regex },
-        { fullName: regex },
-        { companyName: regex },
-        { email: regex },
-        { productName: regex },
-        { subject: regex }
-      ];
+      const q = String(req.query.search).trim().slice(0, 120);
+      if (q) {
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = { $regex: escaped, $options: 'i' };
+        filter.$or = [
+          { inquiryNumber: regex },
+          { fullName: regex },
+          { companyName: regex },
+          { email: regex },
+          { productName: regex },
+          { subject: regex }
+        ];
+      }
     }
 
-    const [inquiries, total, newCount] = await Promise.all([
+    const [inquiries, total] = await Promise.all([
       Inquiry.find(filter)
         .populate('product', 'sku slug translations')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
-      Inquiry.countDocuments(filter),
-      Inquiry.countDocuments({ status: 'new' })
+      Inquiry.countDocuments(filter)
     ]);
 
     return res.json({
       success: true,
       inquiries,
-      newCount,
       pagination: { total, page, limit, pages: Math.ceil(total / limit) }
     });
   } catch (err) {
@@ -131,36 +125,30 @@ export const getAdminInquiryById = async (req, res, next) => {
   }
 };
 
-export const updateInquiry = async (req, res, next) => {
+export const downloadInquiryAttachment = async (req, res, next) => {
   try {
-    const inquiry = await Inquiry.findById(req.params.id);
-    if (!inquiry) {
-      return next(new AppError('Inquiry not found.', 404));
+    const inquiry = await Inquiry.findById(req.params.id).select('+attachment.storageKey');
+    if (!inquiry || (!inquiry.attachment?.storageKey && !inquiry.attachment?.publicId)) {
+      return next(new AppError('Attachment not found.', 404));
     }
 
-    if (req.body.status) {
-      if (!['new', 'in_progress', 'responded', 'completed', 'rejected'].includes(req.body.status)) {
-        return next(new AppError('Invalid inquiry status.', 400));
+    const safeFilename = sanitizeDisplayFilename(inquiry.attachment.filename || 'attachment');
+    if (inquiry.attachment.publicId && String(inquiry.attachment.storageKey || '').startsWith('cloudinary:')) {
+      const signedUrl = getPrivateAttachmentDownloadUrl(inquiry.attachment.publicId);
+      if (!signedUrl) {
+        return next(new AppError('Attachment download is unavailable.', 503));
       }
-      inquiry.status = req.body.status;
+      return res.redirect(signedUrl);
     }
 
-    if (req.body.internalNote && String(req.body.internalNote).trim()) {
-      inquiry.internalNotes.push({
-        note: String(req.body.internalNote).trim(),
-        authorName: req.admin.name,
-        authorId: req.admin._id,
-        createdAt: new Date()
-      });
+    const filePath = resolvePrivateAttachmentPath(inquiry.attachment.storageKey);
+    if (!filePath) {
+      return next(new AppError('Attachment file not found.', 404));
     }
 
-    await inquiry.save();
-    const updated = await Inquiry.findById(inquiry._id).populate('product', 'sku slug translations').lean();
-    return res.json({
-      success: true,
-      message: 'Inquiry updated successfully.',
-      inquiry: updated
-    });
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+    return res.sendFile(filePath);
   } catch (err) {
     return next(err);
   }
@@ -168,20 +156,31 @@ export const updateInquiry = async (req, res, next) => {
 
 export const deleteInquiry = async (req, res, next) => {
   try {
-    const inquiry = await Inquiry.findById(req.params.id);
+    const inquiry = await Inquiry.findById(req.params.id).select('+attachment.storageKey');
     if (!inquiry) {
       return next(new AppError('Inquiry not found.', 404));
     }
 
-    if (inquiry.attachment?.url) {
+    if (inquiry.attachment?.storageKey || inquiry.attachment?.publicId || inquiry.attachment?.url) {
       await deleteStoredAsset({
         publicId: inquiry.attachment.publicId,
         url: inquiry.attachment.url,
+        storageKey: inquiry.attachment.storageKey,
         resourceType: 'raw'
       });
     }
 
+    const deletedNumber = inquiry.inquiryNumber;
+    const deletedId = String(inquiry._id);
     await Inquiry.deleteOne({ _id: inquiry._id });
+
+    logSecurityEvent({
+      event: 'admin_inquiry_deleted',
+      req,
+      adminId: req.admin._id,
+      details: { inquiryId: deletedId, inquiryNumber: deletedNumber }
+    });
+
     return res.json({
       success: true,
       message: 'Inquiry deleted successfully.'

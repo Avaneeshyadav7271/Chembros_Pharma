@@ -15,17 +15,17 @@ const adminSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address']
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Please provide a valid email address']
     },
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: [8, 'Password must be at least 8 characters'],
+      minlength: [10, 'Password must be at least 10 characters'],
       select: false
     },
     role: {
       type: String,
-      enum: ['super_admin', 'admin', 'editor'],
+      enum: ['super_admin', 'admin'],
       default: 'admin'
     },
     isActive: {
@@ -47,23 +47,21 @@ const adminSchema = new mongoose.Schema(
     lastLoginAt: {
       type: Date,
       default: null
-    },
-    notificationPreferences: {
-      emailOnInquiry: { type: Boolean, default: true },
-      emailOnLowStock: { type: Boolean, default: true },
-      inAppAlerts: { type: Boolean, default: true }
     }
   },
   { timestamps: true }
 );
 
-adminSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+adminSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+  if (Buffer.byteLength(this.password, 'utf8') > 72) {
+    throw new Error('Password must not exceed 72 bytes.');
+  }
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 adminSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
+  if (typeof candidatePassword !== 'string') return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 

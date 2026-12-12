@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Paperclip, Send } from 'lucide-react';
+import { CheckCircle2, Paperclip, Send, ShieldCheck } from 'lucide-react';
 import api from '../../services/api.js';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
 import { getLocalizedValue } from '../../utils/formatters.js';
 import SeoHead from '../../components/common/SeoHead.jsx';
+import { DEMO_PRODUCTS } from '../../data/demoProducts.js';
 
 const RequestQuotePage = () => {
   const { t } = useTranslation();
@@ -33,7 +34,9 @@ const RequestQuotePage = () => {
     api
       .get('/products', { params: { limit: 50, sort: 'name_asc' } })
       .then(({ data }) => {
-        const list = data.products || [];
+        const dbList = data.products || [];
+        const total = data.pagination?.total ?? dbList.length;
+        const list = total === 0 ? DEMO_PRODUCTS : dbList;
         setCatalogProducts(list);
         if (productParam) {
           const match = list.find((p) => p.slug === productParam || p._id === productParam || p.sku === productParam);
@@ -81,7 +84,10 @@ const RequestQuotePage = () => {
       payload.append('companyName', formState.companyName.trim());
       payload.append('email', formState.email.trim());
       payload.append('phone', formState.phone.trim());
-      if (formState.productId) payload.append('product', formState.productId);
+      const selectedProd = catalogProducts.find((p) => p._id === formState.productId);
+      if (formState.productId && !selectedProd?.isDemo && /^[0-9a-fA-F]{24}$/.test(formState.productId)) {
+        payload.append('product', formState.productId);
+      }
       payload.append('productName', formState.productName.trim());
       payload.append('requiredQuantity', formState.requiredQuantity.trim());
       payload.append('projectRequirements', formState.projectRequirements.trim());
@@ -122,18 +128,18 @@ const RequestQuotePage = () => {
     <>
       <SeoHead title={t('pages.quote.bannerTitle')} description={t('pages.quote.bannerSubtitle')} />
 
-      <section className="bg-[#183153] py-12 text-white">
+      <section className="bg-[#1F2430] py-12 text-white">
         <div className="container-corporate">
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">{t('pages.quote.bannerTitle')}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-200">{t('pages.quote.bannerSubtitle')}</p>
+          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{t('pages.quote.bannerTitle')}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#D0D5DD]">{t('pages.quote.bannerSubtitle')}</p>
         </div>
       </section>
 
-      <section className="bg-[#F5F7F9] py-14">
+      <section className="bg-[#F4F5F7] py-14">
         <div className="container-corporate grid gap-8 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             <div className="card-corporate p-5 sm:p-8">
-              <h2 className="section-heading-bar mb-6 text-xl font-bold text-[#183153]">
+              <h2 className="section-heading-bar mb-6 font-display text-xl font-bold text-[#1F2430]">
                 {t('pages.quote.formTitle')}
               </h2>
 
@@ -142,18 +148,18 @@ const RequestQuotePage = () => {
                   <div
                     className={`flex items-start gap-2 rounded border px-4 py-3 text-sm ${
                       feedback.type === 'success'
-                        ? 'border-[#4D8985]/40 bg-[#4D8985]/10 text-[#183153]'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                         : 'border-red-300 bg-red-50 text-red-800'
                     }`}
                   >
-                    {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4D8985]" />}
+                    {feedback.type === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />}
                     <span>{feedback.text}</span>
                   </div>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.fullName')} *
                     </label>
                     <input
@@ -165,7 +171,7 @@ const RequestQuotePage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.companyName')}
                     </label>
                     <input
@@ -176,7 +182,7 @@ const RequestQuotePage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.businessEmail')} *
                     </label>
                     <input
@@ -188,7 +194,7 @@ const RequestQuotePage = () => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.phone')}
                     </label>
                     <input
@@ -202,7 +208,7 @@ const RequestQuotePage = () => {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.selectProduct')}
                     </label>
                     <select value={formState.productId} onChange={handleProductSelect} className="input-corporate">
@@ -215,7 +221,7 @@ const RequestQuotePage = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                    <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                       {t('forms.requiredQuantity')} *
                     </label>
                     <input
@@ -230,7 +236,7 @@ const RequestQuotePage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.customProduct')}
                   </label>
                   <input
@@ -242,7 +248,7 @@ const RequestQuotePage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.projectRequirements')} *
                   </label>
                   <textarea
@@ -255,7 +261,7 @@ const RequestQuotePage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.additionalMessage')}
                   </label>
                   <textarea
@@ -267,7 +273,7 @@ const RequestQuotePage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                     {t('forms.attachment')}
                   </label>
                   <div className="flex flex-wrap items-center gap-3">
@@ -282,12 +288,12 @@ const RequestQuotePage = () => {
                       />
                     </label>
                     {attachment && (
-                      <span className="min-w-0 break-all text-xs text-[#303B46]">
+                      <span className="min-w-0 break-all text-xs text-[#1F2430]">
                         {attachment.name}{' '}
                         <button
                           type="button"
                           onClick={() => setAttachment(null)}
-                          className="ml-2 text-red-600 underline"
+                          className="ml-2 text-[#D7262E] underline"
                         >
                           {t('forms.removeFile')}
                         </button>
@@ -304,20 +310,34 @@ const RequestQuotePage = () => {
             </div>
           </div>
 
-          <aside className="min-w-0 lg:col-span-4">
+          <aside className="min-w-0 space-y-5 lg:col-span-4">
             <div className="card-corporate p-6">
-              <h3 className="section-heading-bar text-base font-bold text-[#183153]">
+              <h3 className="section-heading-bar font-display text-base font-bold text-[#1F2430]">
                 {t('pages.quote.guidanceTitle')}
               </h3>
               <ul className="mt-4 space-y-3">
                 {Array.isArray(guidanceItems) &&
                   guidanceItems.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#303B46]">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4D8985]" />
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#1F2430]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#D7262E]" />
                       <span>{item}</span>
                     </li>
                   ))}
               </ul>
+            </div>
+
+            <div className="card-corporate p-6">
+              <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#1F2430]">
+                <ShieldCheck className="h-4 w-4 text-[#D7262E]" />
+                <span>{t('pages.quote.confidentialityTitle', { defaultValue: 'Confidentiality & Direct Review' })}</span>
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#5B6270]">
+                {t('pages.quote.confidentialityNote', {
+                  defaultValue:
+                    'Structures, routes and project specifications are treated in confidence; mutual NDAs are available on request.'
+                })}
+              </p>
+              <p className="mt-3 text-xs font-medium text-[#D7262E]">enquiries@chembrospharma.com</p>
             </div>
           </aside>
         </div>

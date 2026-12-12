@@ -1,25 +1,23 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api, { ADMIN_TOKEN_KEY } from '../services/api.js';
+import { useLocation } from 'react-router-dom';
+import api, { setCsrfToken } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
   const [admin, setAdmin] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isAdminRoute);
 
   const loadCurrentAdmin = useCallback(async () => {
-    const token = localStorage.getItem(ADMIN_TOKEN_KEY);
-    if (!token) {
-      setAdmin(null);
-      setLoading(false);
-      return;
-    }
-
+    setLoading(true);
     try {
       const { data } = await api.get('/auth/me');
+      if (data.csrfToken) setCsrfToken(data.csrfToken);
       setAdmin(data.admin);
     } catch {
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      setCsrfToken('');
       setAdmin(null);
     } finally {
       setLoading(false);
@@ -27,12 +25,16 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    loadCurrentAdmin();
-  }, [loadCurrentAdmin]);
+    if (isAdminRoute && !admin) {
+      loadCurrentAdmin();
+    } else if (!isAdminRoute) {
+      setLoading(false);
+    }
+  }, [isAdminRoute, admin, loadCurrentAdmin]);
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
-    localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+    if (data.csrfToken) setCsrfToken(data.csrfToken);
     setAdmin(data.admin);
     return data.admin;
   };
@@ -43,7 +45,7 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // Proceed with local sign-out regardless of network state
     } finally {
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      setCsrfToken('');
       setAdmin(null);
     }
   };

@@ -1,16 +1,16 @@
 {
   "brand": {
     "name": "Chembros Pharma",
-    "subtitle": "药物研发与定制化学合成"
+    "subtitle": "精密化学 · 可靠伙伴 · 创新方案"
   },
   "nav": {
     "home": "首页",
     "about": "关于我们",
-    "services": "核心服务",
-    "products": "产品中心",
+    "services": "核心业务",
+    "products": "产品目录",
     "allProducts": "全部产品",
     "rd": "研究与开发",
-    "quality": "质量保证",
+    "quality": "质量与技术",
     "contact": "联系我们",
     "requestQuote": "申请报价",
     "searchPlaceholder": "按化合物名称、SKU 编号或 CAS 号搜索...",
@@ -24,31 +24,36 @@
     "zh": "中文"
   },
   "hero": {
-    "headline": "以精密化学推动前沿药物研发创新",
-    "description": "为全球制药及生物技术企业提供可靠的定制合成、杂质对照品及专业化化学研发解决方案。",
-    "exploreServices": "探索我们的服务",
-    "discussProject": "洽谈您的项目"
+    "headline": "以专业技术与持续创新推动药物化学发展",
+    "description": "定制合成 · 原料药中间体 · 药物杂质合成 · 荧光染料与探针 · 特种精细化学品",
+    "exploreServices": "探索五大业务板块",
+    "discussProject": "申请报价"
   },
   "home": {
-    "featuredTitle": "重点对照品与研发中间体",
-    "featuredSubtitle": "经过全面分析表征与严格结构确证的高品质科研化合物。",
+    "stats": {
+      "experience": "年制药行业经验",
+      "divisions": "个专业化学业务板块",
+      "team": "位专注合成研发化学家"
+    },
+    "featuredTitle": "重点研究化合物与荧光染料",
+    "featuredSubtitle": "面向药物研发、生物成像与分析检测的对照化合物、近红外花菁、荧光素及罗丹明染料。",
     "viewAllProducts": "查看完整产品目录",
-    "aboutTitle": "公司简介",
-    "servicesTitle": "我们的服务",
-    "servicesSubtitle": "覆盖药物发现、杂质研究与工艺放大的全流程化学研发支持。",
-    "whyChooseTitle": "选择我们的理由",
+    "aboutTitle": "公司概览",
+    "servicesTitle": "五大专业化学业务板块",
+    "servicesSubtitle": "专注医药及生命科学研发所依赖的核心化学合成技术。",
+    "whyChooseTitle": "为什么选择 Chembros Pharma",
     "rdTitle": "研究与开发",
-    "qualityTitle": "质量保证",
-    "processTitle": "工作流程",
+    "qualityTitle": "质量保证与技术能力",
+    "processTitle": "定制合成项目协作流程",
     "learnMore": "了解更多",
     "readMore": "阅读详情"
   },
   "products": {
     "title": "产品目录",
-    "subtitle": "浏览杂质对照品、亚硝胺标准品、药物代谢产物、稳定同位素标记内标及定制医药中间体。",
+    "subtitle": "药物研发对照化合物、近红外花菁染料、荧光素与罗丹明染料——仅供科研、分析及开发使用。",
     "searchPlaceholder": "搜索化合物名称、SKU、CAS 编号或分子式...",
     "allCategories": "全部分类",
-    "allAvailability": "全部库存状态",
+    "allAvailability": "全部供应状态",
     "alphaFilter": "按首字母筛选",
     "allLetters": "全部",
     "sortLabel": "排序方式",
@@ -56,8 +61,28 @@
     "sortNameAsc": "名称 (A–Z)",
     "sortNameDesc": "名称 (Z–A)",
     "sortAvailability": "库存状态",
-    "sortPopular": "最多浏览",
     "showingCount": "当前显示 {{count}} 项，共 {{total}} 个化合物",
+    "disclaimer": "本目录所有产品严格仅供科研、分析及早期开发用途，严禁用于人体或兽用。药物相关研究化合物属于科研物料，并非商业化原料药（API）；具体供应需符合客户所在国家/地区的专利与监管要求。",
+    "conjugates": {
+      "eyebrow": "定制偶联",
+      "title": "按您的设计定制染料–药物偶联物",
+      "subtitle": "将目标药物分子或靶向配体与荧光染料精准偶联，助力成像示踪与靶点结合机制研究。",
+      "handlesNote": "每个定制偶联项目均包含设计、合成、纯化及完整结构表征（常用反应基团：羧酸、NHS 活化酯、马来酰亚胺、叠氮、炔基及氨基）。",
+      "items": [
+        {
+          "title": "罗丹明–药物偶联物",
+          "description": "将罗丹明 B、TAMRA 或罗丹明 123 与您指定的药物或配体共价偶联。"
+        },
+        {
+          "title": "荧光素–药物偶联物",
+          "description": "将荧光素或羧基荧光素与药物分子、多肽或靶向配体偶联。"
+        },
+        {
+          "title": "近红外花菁–药物偶联物",
+          "description": "将 IR-780、IR-783、IR-820 或 ICG 类染料连接至目标药物或靶向分子。"
+        }
+      ]
+    },
     "noResultsTitle": "未找到匹配的化合物",
     "noResultsDesc": "请调整搜索关键词或筛选条件，或直接提交非标化合物定制合成咨询。",
     "requestCustom": "申请定制合成",
@@ -71,53 +96,53 @@
     "appearance": "外观性状",
     "storage": "储存条件",
     "category": "所属分类",
-    "packSizes": "常规包装规格",
-    "availability": "库存状态",
+    "packSizes": "包装规格",
+    "availability": "供应状态",
     "priceRef": "参考价格",
     "stock": {
       "in_stock": "现货供应",
       "low_stock": "库存紧张",
-      "out_of_stock": "需定制 / 缺货"
+      "out_of_stock": "按需定制 / 询盘确认"
     },
     "details": {
       "breadcrumbHome": "首页",
       "breadcrumbProducts": "产品中心",
       "chemicalInfo": "化学基本信息",
-      "technicalSpecs": "技术规格参数",
+      "technicalSpecs": "目录详情说明",
       "overview": "产品概述",
-      "documents": "技术文档下载",
+      "documents": "技术文档",
       "downloadTds": "下载技术规格书 (TDS)",
       "downloadSds": "下载安全技术说明书 (SDS)",
-      "noDocuments": "对应批次的 TDS 与 SDS 文档可随货提供或联系技术支持获取。",
-      "contactSales": "联系销售团队",
+      "noDocuments": "随附结构纯度表征数据、分析证书（CoA）及项目总结报告将在具体提案中书面确认。",
+      "contactSales": "联系咨询团队",
       "directInquiryTitle": "产品咨询与报价申请",
-      "directInquiryDesc": "请填写所需规格数量与项目周期，我们的科研协调团队将在一个工作日内响应。",
+      "directInquiryDesc": "请提供所需克重与预期交期，我们的研发化学家将直接评审并回复您。",
       "relatedTitle": "相关化合物推荐",
-      "researchUseNotice": "声明：本产品仅限具备资质的研发机构用于实验室科学研究与分析测试，不可用于临床人体用途。"
+      "researchUseNotice": "严格仅供实验室科研、分析及研发用途，严禁用于人体或兽用。"
     }
   },
   "forms": {
     "fullName": "姓名",
     "companyName": "公司 / 机构名称",
     "businessEmail": "企业邮箱",
-    "phone": "联系电话",
+    "phone": "联系电话（选填）",
     "subject": "咨询主题",
     "message": "详细内容",
     "productName": "产品名称 / 编号",
     "selectProduct": "选择目录产品（或在下方填写定制要求）",
-    "customProduct": "或填写定制目标分子名称 / CAS 号 / 结构说明",
+    "customProduct": "或填写定制分子结构、CAS 号或所属业务板块",
     "requiredQuantity": "需求数量",
     "quantityPlaceholder": "例如：25 mg、1 g、50 g",
-    "projectRequirements": "项目技术要求",
-    "additionalMessage": "补充说明",
-    "attachment": "附件上传（可选 — 支持 PDF、DOCX、PNG/JPG，最大 10MB）",
+    "projectRequirements": "项目描述与技术规格",
+    "additionalMessage": "补充说明（例如：需签署保密协议 NDA）",
+    "attachment": "参考附件（选填 — 支持 PDF、DOCX、PNG/JPG，最大 10MB）",
     "chooseFile": "选择文件",
     "removeFile": "移除",
     "submitInquiry": "提交咨询",
     "submitQuote": "提交报价申请",
     "submitting": "正在提交...",
     "successTitle": "提交成功",
-    "successMessage": "感谢您的咨询，申请编号 {{ref}} 已记录并转交我们的科研支持团队。",
+    "successMessage": "感谢您的咨询，申请编号 {{ref}} 已记录并转交我们的化学研发团队。",
     "errorFallback": "提交失败，请检查所填内容后重试。",
     "validation": {
       "fullNameRequired": "请填写您的姓名。",
@@ -130,67 +155,81 @@
   },
   "pages": {
     "about": {
-      "bannerTitle": "关于我们",
-      "bannerSubtitle": "以精密化学合成、严谨分析验证与透明项目协作服务全球制药研发。",
+      "bannerTitle": "关于 Chembros Pharma",
+      "bannerSubtitle": "深厚的药物研发实战积淀、专注的合成团队协作与严格保密规范。",
+      "visionHeading": "企业愿景",
+      "missionHeading": "企业使命",
+      "valuesHeading": "核心价值观",
+      "teamHeading": "专家团队与技术实力",
+      "industriesHeading": "服务行业与客户领域",
       "expertiseHeading": "科研技术专长",
-      "capabilitiesHeading": "研发合成能力",
-      "infrastructureHeading": "实验室基础设施",
-      "commitmentHeading": "质量承诺"
+      "capabilitiesHeading": "核心研发技术能力",
+      "infrastructureHeading": "协作执行机制",
+      "commitmentHeading": "保密承诺与质量追求"
     },
     "services": {
-      "bannerTitle": "核心服务",
-      "bannerSubtitle": "面向药物研发全周期的专业合成化学与分析对照品解决方案。",
-      "deliverablesTitle": "主要交付成果",
-      "discussService": "咨询该项服务"
+      "bannerTitle": "五大专业化学业务板块",
+      "bannerSubtitle": "深耕医药及生命科学研发所依赖的关键合成化学领域。",
+      "deliverablesTitle": "核心服务内容",
+      "approachTitle": "我们的执行方法",
+      "applicationsTitle": "主要应用场景",
+      "discussService": "咨询该业务板块"
     },
     "rd": {
       "bannerTitle": "研究与开发",
-      "bannerSubtitle": "以科学为驱动，专注于化学创新。",
-      "equipmentTitle": "核心实验室仪器与研发平台"
+      "bannerSubtitle": "以科学逻辑立本，精细执行实验，以分析数据指导每一步决策。",
+      "equipmentTitle": "核心研发与合成技术能力"
     },
     "quality": {
-      "bannerTitle": "质量保证",
-      "bannerSubtitle": "严格的内部检验核验、完整技术文档与稳定可靠的样品交付。"
+      "bannerTitle": "质量保证与技术能力",
+      "bannerSubtitle": "质量贯穿每一条反应路线的设计、操作、中控及完整批记录。",
+      "capabilitiesTitle": "九项核心质量与技术能力",
+      "techniquesTitle": "分析表征检测技术",
+      "dataPackageTitle": "标准交付数据包"
     },
     "contact": {
       "bannerTitle": "联系我们",
-      "bannerSubtitle": "直接与我们的科研及商务协调团队取得联系。",
+      "bannerSubtitle": "直接与我们的研发与商务协调团队取得联系。",
       "infoTitle": "企业联系方式",
       "formTitle": "在线留言咨询",
-      "emailLabel": "综合业务邮箱",
-      "salesEmailLabel": "销售与报价邮箱",
+      "companyLabel": "企业名称",
+      "websiteLabel": "官方网站",
+      "emailLabel": "综合与报价邮箱",
+      "salesEmailLabel": "技术对接邮箱",
       "phoneLabel": "联系电话",
-      "addressLabel": "实验室地址"
+      "addressLabel": "联系地址"
     },
     "quote": {
       "bannerTitle": "申请报价",
-      "bannerSubtitle": "提交目录产品采购需求、定制合成路线或对照品规格要求。",
+      "bannerSubtitle": "请向我们介绍目标结构、数量与周期，研发化学家将直接评估并回复技术建议或正式报价。",
       "formTitle": "产品报价与定制合成表单",
+      "confidentialityTitle": "严格保密与化学家直评",
+      "confidentialityNote": "所有分子结构、路线方案及项目规格均受严格保密保护，可应要求签署双方 NDA 协议。",
       "guidanceTitle": "加快报价评估的建议信息",
       "guidanceItems": [
-        "目标化合物名称、产品 SKU 编号或 CAS 注册号",
-        "所需样品量级（毫克级、克级或百克/公斤级实验室规模）",
-        "最低色谱纯度指标及所需分析检测谱图要求",
-        "期望交期及特定的盐型或同位素标记位点要求"
+        "目标化合物名称、产品 SKU、CAS 编号或化学结构式",
+        "所需样品数量级（毫克级、克级或中试放大规模）",
+        "双方约定的分析检测方案与纯度指标要求",
+        "期望交货周期以及特定的盐型或偶联基团要求"
       ]
     },
     "privacy": {
-      "bannerTitle": "隐私政策",
-      "bannerSubtitle": "Chembros Pharma 对商务咨询数据与匿名化访问统计的处理说明。"
+      "bannerTitle": "隐私与保密政策",
+      "bannerSubtitle": "Chembros Pharma 如何收集、存储并保护您的商务咨询与保密技术信息。"
     },
     "terms": {
       "bannerTitle": "条款与条件",
-      "bannerSubtitle": "科研用途规范、报价有效期及商务交付条款。"
+      "bannerSubtitle": "网站使用规范、产品参考信息及科研用途条件。"
     }
   },
   "footer": {
     "quickLinks": "快速导航",
     "importantPages": "重要页面",
-    "servicesTitle": "核心服务",
-    "productsTitle": "产品分类",
+    "servicesTitle": "业务板块",
+    "productsTitle": "产品目录",
     "contactTitle": "联系方式",
-    "socialTitle": "关注我们",
-    "privacyPolicy": "隐私政策",
+    "socialTitle": "官方渠道",
+    "privacyPolicy": "隐私与保密政策",
     "terms": "条款与条件",
     "linkedin": "LinkedIn 领英"
   },

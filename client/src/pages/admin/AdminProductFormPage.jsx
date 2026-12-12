@@ -239,7 +239,7 @@ const AdminProductFormPage = () => {
         {/* Left: Multilingual Content */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
           <div className="card-corporate overflow-hidden">
-            <div className="flex flex-wrap border-b border-[#E3E8ED] bg-[#F5F7F9]">
+            <div className="flex flex-wrap border-b border-[#E4E7EC] bg-[#F4F5F7]">
               {[
                 { key: 'en', label: 'English (EN)' },
                 { key: 'fr', label: 'Français (FR)' },
@@ -251,8 +251,8 @@ const AdminProductFormPage = () => {
                   onClick={() => setActiveLangTab(tab.key)}
                   className={`px-5 py-3 text-xs font-semibold transition-colors ${
                     activeLangTab === tab.key
-                      ? 'border-b-2 border-[#183153] bg-white text-[#183153]'
-                      : 'text-[#687583] hover:text-[#183153]'
+                      ? 'border-b-2 border-[#1F2430] bg-white text-[#1F2430]'
+                      : 'text-[#5B6270] hover:text-[#1F2430]'
                   }`}
                 >
                   {tab.label}
@@ -262,7 +262,7 @@ const AdminProductFormPage = () => {
 
             <div className="space-y-4 p-5">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                   Product Name ({activeLangTab.toUpperCase()}) {activeLangTab === 'en' ? '*' : ''}
                 </label>
                 <input
@@ -275,7 +275,7 @@ const AdminProductFormPage = () => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                   Short Description ({activeLangTab.toUpperCase()})
                 </label>
                 <textarea
@@ -287,7 +287,7 @@ const AdminProductFormPage = () => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                   Full Description ({activeLangTab.toUpperCase()})
                 </label>
                 <textarea
@@ -300,13 +300,13 @@ const AdminProductFormPage = () => {
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#183153]">
+                  <label className="text-xs font-semibold text-[#1F2430]">
                     Technical Specifications ({activeLangTab.toUpperCase()})
                   </label>
                   <button
                     type="button"
                     onClick={() => addSpecRow(activeLangTab)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#315B85] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#D7262E] hover:underline"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Row</span>
@@ -332,7 +332,7 @@ const AdminProductFormPage = () => {
                       <button
                         type="button"
                         onClick={() => removeSpecRow(activeLangTab, idx)}
-                        className="flex min-h-[34px] items-center justify-center rounded border border-[#E3E8ED] text-red-600 hover:bg-red-50 sm:col-span-1"
+                        className="flex min-h-[34px] items-center justify-center rounded border border-[#E4E7EC] text-red-600 hover:bg-red-50 sm:col-span-1"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -345,12 +345,12 @@ const AdminProductFormPage = () => {
 
           {/* Chemical Identifiers */}
           <div className="card-corporate p-5">
-            <h2 className="section-heading-bar mb-4 text-sm font-bold uppercase tracking-wide text-[#183153]">
+            <h2 className="section-heading-bar mb-4 text-sm font-bold uppercase tracking-wide text-[#1F2430]">
               Chemical Properties (Shared Across Languages)
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">CAS Number</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">CAS Number</label>
                 <input
                   type="text"
                   value={form.casNumber}
@@ -359,7 +359,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Molecular Formula</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Molecular Formula</label>
                 <input
                   type="text"
                   value={form.molecularFormula}
@@ -368,7 +368,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Molecular Weight</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Molecular Weight</label>
                 <input
                   type="text"
                   value={form.molecularWeight}
@@ -377,7 +377,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Purity</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Purity</label>
                 <input
                   type="text"
                   value={form.purity}
@@ -386,7 +386,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Appearance</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Appearance</label>
                 <input
                   type="text"
                   value={form.appearance}
@@ -395,7 +395,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Storage Condition</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Storage Condition</label>
                 <input
                   type="text"
                   value={form.storageCondition}
@@ -404,7 +404,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                   Pack Sizes (Comma Separated)
                 </label>
                 <input
@@ -421,11 +421,11 @@ const AdminProductFormPage = () => {
         {/* Right: Metadata, Stock, Images & Documents */}
         <div className="min-w-0 space-y-6 lg:col-span-4">
           <div className="card-corporate space-y-4 p-5">
-            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#183153]">
+            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#1F2430]">
               Catalog & Inventory
             </h2>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">SKU *</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">SKU *</label>
               <input
                 type="text"
                 required
@@ -435,7 +435,7 @@ const AdminProductFormPage = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
                 URL Slug (auto-generated if blank)
               </label>
               <input
@@ -446,7 +446,7 @@ const AdminProductFormPage = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">Category *</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Category *</label>
               <select
                 required
                 value={form.category}
@@ -463,7 +463,7 @@ const AdminProductFormPage = () => {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Available Qty</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Available Qty</label>
                 <input
                   type="number"
                   min="0"
@@ -473,7 +473,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Min Stock Level</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Min Stock Level</label>
                 <input
                   type="number"
                   min="0"
@@ -485,7 +485,7 @@ const AdminProductFormPage = () => {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Reference Price (Opt.)</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Reference Price (Opt.)</label>
                 <input
                   type="number"
                   min="0"
@@ -496,7 +496,7 @@ const AdminProductFormPage = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Status</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Status</label>
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -508,7 +508,7 @@ const AdminProductFormPage = () => {
                 </select>
               </div>
             </div>
-            <label className="flex items-center gap-2 text-xs text-[#303B46]">
+            <label className="flex items-center gap-2 text-xs text-[#1F2430]">
               <input
                 type="checkbox"
                 checked={form.showPrice}
@@ -516,7 +516,7 @@ const AdminProductFormPage = () => {
               />
               <span>Display optional reference price on public page</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#303B46]">
+            <label className="flex items-center gap-2 text-xs text-[#1F2430]">
               <input
                 type="checkbox"
                 checked={form.isFeatured}
@@ -528,13 +528,13 @@ const AdminProductFormPage = () => {
 
           {/* Product Images */}
           <div className="card-corporate space-y-3 p-5">
-            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#183153]">
+            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#1F2430]">
               Product / Structure Images
             </h2>
             {existingImages.length > 0 && (
               <div className="grid grid-cols-3 gap-2">
                 {existingImages.map((img, idx) => (
-                  <div key={img.url + idx} className="relative rounded border border-[#E3E8ED] bg-[#F5F7F9] p-1">
+                  <div key={img.url + idx} className="relative rounded border border-[#E4E7EC] bg-[#F4F5F7] p-1">
                     <img src={resolveAssetUrl(img.url)} alt="" className="h-16 w-full object-contain" />
                     <button
                       type="button"
@@ -553,25 +553,25 @@ const AdminProductFormPage = () => {
               <input
                 type="file"
                 multiple
-                accept=".png,.jpg,.jpeg,.webp,.svg"
+                accept=".png,.jpg,.jpeg,.webp"
                 className="hidden"
                 onChange={(e) => setNewImages(Array.from(e.target.files || []))}
               />
             </label>
             {newImages.length > 0 && (
-              <p className="text-[11px] text-[#4D8985]">{newImages.length} new image(s) staged for upload.</p>
+              <p className="text-[11px] text-[#D7262E]">{newImages.length} new image(s) staged for upload.</p>
             )}
           </div>
 
           {/* Documents */}
           <div className="card-corporate space-y-4 p-5">
-            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#183153]">
+            <h2 className="section-heading-bar text-sm font-bold uppercase tracking-wide text-[#1F2430]">
               Product Documents (PDF)
             </h2>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">Technical Data Sheet (TDS)</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Technical Data Sheet (TDS)</label>
               {existingTds && !removeTds && (
-                <div className="mb-2 flex items-center justify-between rounded bg-[#F5F7F9] px-2.5 py-1.5 text-[11px]">
+                <div className="mb-2 flex items-center justify-between rounded bg-[#F4F5F7] px-2.5 py-1.5 text-[11px]">
                   <span className="truncate">{existingTds.filename || 'TDS.pdf'}</span>
                   <button type="button" onClick={() => setRemoveTds(true)} className="text-red-600 underline">
                     Remove
@@ -585,14 +585,14 @@ const AdminProductFormPage = () => {
                   setTdsFile(e.target.files?.[0] || null);
                   setRemoveTds(false);
                 }}
-                className="block w-full text-xs text-[#687583]"
+                className="block w-full text-xs text-[#5B6270]"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">Safety Data Sheet (SDS)</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Safety Data Sheet (SDS)</label>
               {existingSds && !removeSds && (
-                <div className="mb-2 flex items-center justify-between rounded bg-[#F5F7F9] px-2.5 py-1.5 text-[11px]">
+                <div className="mb-2 flex items-center justify-between rounded bg-[#F4F5F7] px-2.5 py-1.5 text-[11px]">
                   <span className="truncate">{existingSds.filename || 'SDS.pdf'}</span>
                   <button type="button" onClick={() => setRemoveSds(true)} className="text-red-600 underline">
                     Remove
@@ -606,7 +606,7 @@ const AdminProductFormPage = () => {
                   setSdsFile(e.target.files?.[0] || null);
                   setRemoveSds(false);
                 }}
-                className="block w-full text-xs text-[#687583]"
+                className="block w-full text-xs text-[#5B6270]"
               />
             </div>
           </div>

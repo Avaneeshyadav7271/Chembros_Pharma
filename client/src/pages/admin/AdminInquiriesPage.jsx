@@ -6,29 +6,17 @@ import LoadingSpinner from '../../components/common/LoadingSpinner.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
 import Modal from '../../components/common/Modal.jsx';
 
-const STATUS_OPTIONS = [
-  { value: 'new', label: 'New', badge: 'bg-[#4D8985]/15 text-[#336662] border-[#4D8985]/40' },
-  { value: 'in_progress', label: 'In Progress', badge: 'bg-blue-50 text-[#315B85] border-blue-200' },
-  { value: 'responded', label: 'Responded', badge: 'bg-slate-100 text-[#183153] border-slate-300' },
-  { value: 'completed', label: 'Completed', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  { value: 'rejected', label: 'Rejected', badge: 'bg-red-50 text-red-700 border-red-200' }
-];
-
-const getStatusBadge = (val) => STATUS_OPTIONS.find((s) => s.value === val) || STATUS_OPTIONS[0];
-
 const AdminInquiriesPage = () => {
   const [inquiries, setInquiries] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
 
   const [selected, setSelected] = useState(null);
-  const [statusInput, setStatusInput] = useState('new');
-  const [noteInput, setNoteInput] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [feedback, setFeedback] = useState('');
 
   const loadInquiries = useCallback(async () => {
     setLoading(true);
@@ -37,7 +25,6 @@ const AdminInquiriesPage = () => {
         params: {
           search: search.trim() || undefined,
           type: typeFilter || undefined,
-          status: statusFilter || undefined,
           page,
           limit: 15
         }
@@ -49,53 +36,48 @@ const AdminInquiriesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, typeFilter, statusFilter, page]);
+  }, [search, typeFilter, page]);
 
   useEffect(() => {
     loadInquiries();
   }, [loadInquiries]);
 
-  const openDetailModal = (inq) => {
+  const openDetailModal = async (inq) => {
     setSelected(inq);
-    setStatusInput(inq.status);
-    setNoteInput('');
-  };
-
-  const handleUpdateInquiry = async (e) => {
-    e.preventDefault();
-    if (!selected) return;
-    setSaving(true);
     try {
-      const { data } = await api.patch(`/admin/inquiries/${selected._id}`, {
-        status: statusInput,
-        internalNote: noteInput.trim() || undefined
-      });
-      setSelected(data.inquiry);
-      setNoteInput('');
-      loadInquiries();
+      const { data } = await api.get(`/admin/inquiries/${inq._id}`);
+      if (data.inquiry) setSelected(data.inquiry);
     } catch {
-      // handled cleanly
-    } finally {
-      setSaving(false);
+      // keep summary snapshot
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await api.delete(`/admin/inquiries/${id}`);
-      if (selected?._id === id) setSelected(null);
+      await api.delete(`/admin/inquiries/${deleteTarget._id}`);
+      if (selected?._id === deleteTarget._id) setSelected(null);
+      setFeedback(`Deleted inquiry ${deleteTarget.inquiryNumber}.`);
+      setDeleteTarget(null);
       loadInquiries();
-    } catch {
-      // ignore
+    } catch (err) {
+      setFeedback(err.response?.data?.message || 'Could not delete inquiry.');
+      setDeleteTarget(null);
     }
   };
 
   return (
     <div className="space-y-5">
+      {feedback && (
+        <div className="rounded border border-[#D7262E]/40 bg-[#D7262E]/10 px-4 py-2.5 text-xs font-medium text-[#1F2430]">
+          {feedback}
+        </div>
+      )}
+
       {/* Filter Bar */}
       <div className="card-corporate grid gap-3 p-4 md:grid-cols-12">
-        <div className="relative md:col-span-6">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687583]" />
+        <div className="relative md:col-span-8">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6270]" />
           <input
             type="text"
             value={search}
@@ -113,26 +95,11 @@ const AdminInquiriesPage = () => {
             setTypeFilter(e.target.value);
             setPage(1);
           }}
-          className="input-corporate md:col-span-3"
+          className="input-corporate md:col-span-4"
         >
-          <option value="">All Types</option>
+          <option value="">All Inquiry Types</option>
           <option value="quote">Quote Requests</option>
           <option value="contact">Contact Inquiries</option>
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="input-corporate md:col-span-3"
-        >
-          <option value="">All Statuses</option>
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
         </select>
       </div>
 
@@ -143,73 +110,64 @@ const AdminInquiriesPage = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E3E8ED] bg-[#F5F7F9] text-[#687583]">
+              <thead className="border-b border-[#E4E7EC] bg-[#F4F5F7] text-[#5B6270]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Reference</th>
                   <th className="px-4 py-3 font-semibold">Contact & Company</th>
                   <th className="px-4 py-3 font-semibold">Type / Target</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Received</th>
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3E8ED]">
+              <tbody className="divide-y divide-[#E4E7EC]">
                 {inquiries.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="px-4 py-10 text-center text-sm text-[#687583]">
+                    <td colSpan="5" className="px-4 py-10 text-center text-sm text-[#5B6270]">
                       No inquiries found.
                     </td>
                   </tr>
                 ) : (
-                  inquiries.map((inq) => {
-                    const badge = getStatusBadge(inq.status);
-                    return (
-                      <tr key={inq._id} className="hover:bg-[#F5F7F9]/60">
-                        <td className="px-4 py-3 font-semibold text-[#315B85]">{inq.inquiryNumber}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-[#183153]">{inq.fullName}</p>
-                          <p className="text-[11px] text-[#687583]">
-                            {inq.companyName ? `${inq.companyName} • ` : ''}
-                            {inq.email}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="inline-block rounded bg-[#F5F7F9] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#183153]">
-                            {inq.type}
-                          </span>
-                          <p className="mt-1 max-w-xs truncate text-[#303B46]">
-                            {inq.productName || inq.subject || 'General Inquiry'}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex rounded border px-2 py-0.5 text-[11px] font-semibold ${badge.badge}`}>
-                            {badge.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-[#687583]">{formatDateTime(inq.createdAt)}</td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openDetailModal(inq)}
-                              className="btn-outline px-2.5 py-1 text-xs"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              <span>Manage</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(inq._id)}
-                              className="rounded border border-[#E3E8ED] p-1.5 text-red-600 hover:bg-red-50"
-                              title="Delete Inquiry"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                  inquiries.map((inq) => (
+                    <tr key={inq._id} className="hover:bg-[#F4F5F7]/60">
+                      <td className="px-4 py-3 font-semibold text-[#D7262E]">{inq.inquiryNumber}</td>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-[#1F2430]">{inq.fullName}</p>
+                        <p className="text-[11px] text-[#5B6270]">
+                          {inq.companyName ? `${inq.companyName} • ` : ''}
+                          {inq.email}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-block rounded bg-[#F4F5F7] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#1F2430]">
+                          {inq.type}
+                        </span>
+                        <p className="mt-1 max-w-xs truncate text-[#1F2430]">
+                          {inq.productName || inq.subject || 'General Inquiry'}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-[#5B6270]">{formatDateTime(inq.createdAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openDetailModal(inq)}
+                            className="btn-outline px-2.5 py-1 text-xs"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>View</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(inq)}
+                            className="rounded border border-[#E4E7EC] p-1.5 text-red-600 hover:bg-red-50"
+                            title="Delete Inquiry"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
@@ -219,7 +177,7 @@ const AdminInquiriesPage = () => {
 
       <Pagination page={pagination.page} pages={pagination.pages} onPageChange={setPage} />
 
-      {/* Detail & Status Modal */}
+      {/* Read-Only Detail Modal */}
       <Modal
         isOpen={Boolean(selected)}
         onClose={() => setSelected(null)}
@@ -228,50 +186,50 @@ const AdminInquiriesPage = () => {
       >
         {selected && (
           <div className="space-y-5 text-sm">
-            <div className="grid gap-4 rounded border border-[#E3E8ED] bg-[#F5F7F9] p-4 sm:grid-cols-2">
+            <div className="grid gap-4 rounded border border-[#E4E7EC] bg-[#F4F5F7] p-4 sm:grid-cols-2">
               <div>
-                <p className="text-xs text-[#687583]">Customer Name</p>
-                <p className="font-semibold text-[#183153]">{selected.fullName}</p>
+                <p className="text-xs text-[#5B6270]">Customer Name</p>
+                <p className="font-semibold text-[#1F2430]">{selected.fullName}</p>
               </div>
               <div>
-                <p className="text-xs text-[#687583]">Company</p>
-                <p className="font-semibold text-[#183153]">{selected.companyName || '—'}</p>
+                <p className="text-xs text-[#5B6270]">Company</p>
+                <p className="font-semibold text-[#1F2430]">{selected.companyName || '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-[#687583]">Business Email</p>
-                <a href={`mailto:${selected.email}`} className="font-medium text-[#315B85] hover:underline">
+                <p className="text-xs text-[#5B6270]">Business Email</p>
+                <a href={`mailto:${selected.email}`} className="font-medium text-[#D7262E] hover:underline">
                   {selected.email}
                 </a>
               </div>
               <div>
-                <p className="text-xs text-[#687583]">Phone</p>
-                <p className="text-[#303B46]">{selected.phone || '—'}</p>
+                <p className="text-xs text-[#5B6270]">Phone</p>
+                <p className="text-[#1F2430]">{selected.phone || '—'}</p>
               </div>
               {selected.productName && (
                 <div>
-                  <p className="text-xs text-[#687583]">Product / Service</p>
-                  <p className="font-semibold text-[#183153]">{selected.productName}</p>
+                  <p className="text-xs text-[#5B6270]">Product / Service</p>
+                  <p className="font-semibold text-[#1F2430]">{selected.productName}</p>
                 </div>
               )}
               {selected.requiredQuantity && (
                 <div>
-                  <p className="text-xs text-[#687583]">Required Quantity</p>
-                  <p className="font-semibold text-[#183153]">{selected.requiredQuantity}</p>
+                  <p className="text-xs text-[#5B6270]">Required Quantity</p>
+                  <p className="font-semibold text-[#1F2430]">{selected.requiredQuantity}</p>
                 </div>
               )}
             </div>
 
             {selected.subject && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#687583]">Subject</p>
-                <p className="mt-1 font-medium text-[#183153]">{selected.subject}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6270]">Subject</p>
+                <p className="mt-1 font-medium text-[#1F2430]">{selected.subject}</p>
               </div>
             )}
 
             {selected.projectRequirements && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#687583]">Project Requirements</p>
-                <p className="mt-1 whitespace-pre-line rounded border border-[#E3E8ED] p-3 text-xs leading-relaxed">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6270]">Project Requirements</p>
+                <p className="mt-1 whitespace-pre-line rounded border border-[#E4E7EC] p-3 text-xs leading-relaxed">
                   {selected.projectRequirements}
                 </p>
               </div>
@@ -279,8 +237,8 @@ const AdminInquiriesPage = () => {
 
             {selected.message && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#687583]">Message</p>
-                <p className="mt-1 whitespace-pre-line rounded border border-[#E3E8ED] p-3 text-xs leading-relaxed">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6270]">Message</p>
+                <p className="mt-1 whitespace-pre-line rounded border border-[#E4E7EC] p-3 text-xs leading-relaxed">
                   {selected.message}
                 </p>
               </div>
@@ -292,7 +250,7 @@ const AdminInquiriesPage = () => {
                   href={resolveAssetUrl(selected.attachment.url)}
                   download={selected.attachment.filename || 'attachment'}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="btn-outline text-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -301,57 +259,37 @@ const AdminInquiriesPage = () => {
               </div>
             )}
 
-            {/* Update Status & Add Internal Note */}
-            <form onSubmit={handleUpdateInquiry} className="space-y-3 border-t border-[#E3E8ED] pt-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#183153]">Update Status</label>
-                  <select
-                    value={statusInput}
-                    onChange={(e) => setStatusInput(e.target.value)}
-                    className="input-corporate"
-                  >
-                    {STATUS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#183153]">Add Internal Note</label>
-                <textarea
-                  rows="2"
-                  placeholder="Record quotation sent, feasibility feedback, or follow-up details..."
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                  className="input-corporate"
-                />
-              </div>
-              <button type="submit" disabled={saving} className="btn-primary text-xs">
-                {saving ? 'Updating...' : 'Save Update'}
+            <div className="flex justify-end border-t border-[#E4E7EC] pt-4">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(selected)}
+                className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Delete Inquiry</span>
               </button>
-            </form>
-
-            {/* Internal Notes History */}
-            {selected.internalNotes?.length > 0 && (
-              <div className="border-t border-[#E3E8ED] pt-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#183153]">Internal Notes</p>
-                <div className="space-y-2">
-                  {selected.internalNotes.map((n, idx) => (
-                    <div key={n._id || idx} className="rounded border border-[#E3E8ED] bg-[#F5F7F9] p-3 text-xs">
-                      <p className="text-[#303B46]">{n.note}</p>
-                      <p className="mt-1 text-[11px] text-[#687583]">
-                        {n.authorName} • {formatDateTime(n.createdAt)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         )}
+      </Modal>
+
+      <Modal isOpen={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} title="Confirm Inquiry Deletion" maxWidth="max-w-md">
+        <p className="text-sm text-[#1F2430]">
+          Are you sure you want to permanently delete inquiry <strong>{deleteTarget?.inquiryNumber}</strong> from{' '}
+          <strong>{deleteTarget?.fullName}</strong>?
+        </p>
+        <div className="mt-5 flex justify-end gap-3">
+          <button type="button" onClick={() => setDeleteTarget(null)} className="btn-outline">
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmDelete}
+            className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+          >
+            Delete Inquiry
+          </button>
+        </div>
       </Modal>
     </div>
   );

@@ -1,16 +1,41 @@
 import axios from 'axios';
 
-export const ADMIN_TOKEN_KEY = 'chembros_admin_token';
+let inMemoryCsrfToken = '';
+
+export const setCsrfToken = (token = '') => {
+  inMemoryCsrfToken = token || '';
+};
+
+const readCookie = (name) => {
+  if (typeof document === 'undefined' || !document.cookie) return '';
+  const target = `${name}=`;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(target)) {
+      try {
+        return decodeURIComponent(trimmed.slice(target.length));
+      } catch {
+        return trimmed.slice(target.length);
+      }
+    }
+  }
+  return '';
+};
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 30000
+  timeout: 30000,
+  withCredentials: true
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(ADMIN_TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const method = (config.method || 'get').toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrf = readCookie('chembros_csrf_token') || inMemoryCsrfToken;
+    if (csrf) {
+      config.headers['X-CSRF-Token'] = csrf;
+    }
   }
   return config;
 });
@@ -21,7 +46,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && window.location.pathname.startsWith('/admin')) {
       const isAuthEndpoint = error.config?.url?.includes('/auth/login');
       if (!isAuthEndpoint) {
-        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        setCsrfToken('');
       }
     }
     return Promise.reject(error);

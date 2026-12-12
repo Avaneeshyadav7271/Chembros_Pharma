@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { stripLangPrefix } from '../../hooks/useLocalizedPath.js';
+import { getUrlLangPrefix, stripLangPrefix } from '../../hooks/useLocalizedPath.js';
 import { SUPPORTED_LANGUAGES } from '../../utils/i18n.js';
 
 const upsertLink = (rel, href, attrs = {}) => {
@@ -20,7 +20,13 @@ const upsertLink = (rel, href, attrs = {}) => {
   link.setAttribute('href', href);
 };
 
-const SeoHead = ({ title, description }) => {
+const removeSeoLinks = () => {
+  document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]').forEach((el) => {
+    el.remove();
+  });
+};
+
+const SeoHead = ({ title, description, noindex = false }) => {
   const location = useLocation();
   const { i18n } = useTranslation();
   const lang = SUPPORTED_LANGUAGES.includes(i18n.language) ? i18n.language : 'en';
@@ -29,6 +35,14 @@ const SeoHead = ({ title, description }) => {
     const fullTitle = title ? `${title} | Chembros Pharma` : 'Chembros Pharma';
     document.title = fullTitle;
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+
+    let metaRobots = document.head.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta');
+      metaRobots.setAttribute('name', 'robots');
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute('content', noindex ? 'noindex, nofollow' : 'index, follow');
 
     let metaDesc = document.head.querySelector('meta[name="description"]');
     if (!metaDesc) {
@@ -40,17 +54,28 @@ const SeoHead = ({ title, description }) => {
       metaDesc.setAttribute('content', description);
     }
 
-    const origin = window.location.origin;
+    if (noindex) {
+      removeSeoLinks();
+      return;
+    }
+
+    const configuredBase = String(import.meta.env.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+    const origin = configuredBase || window.location.origin;
+    const urlLang = getUrlLangPrefix(location.pathname);
     const barePath = stripLangPrefix(location.pathname);
-    const localizedCanonical = barePath === '/' ? `${origin}/${lang}` : `${origin}/${lang}${barePath}`;
-    upsertLink('canonical', localizedCanonical);
+    const canonicalPath = urlLang
+      ? barePath === '/'
+        ? `/${urlLang}`
+        : `/${urlLang}${barePath}`
+      : barePath;
+    upsertLink('canonical', `${origin}${canonicalPath}`);
 
     SUPPORTED_LANGUAGES.forEach((l) => {
       const href = barePath === '/' ? `${origin}/${l}` : `${origin}/${l}${barePath}`;
       upsertLink('alternate', href, { hreflang: l });
     });
     upsertLink('alternate', `${origin}${barePath}`, { hreflang: 'x-default' });
-  }, [description, lang, location.pathname, title]);
+  }, [description, lang, location.pathname, noindex, title]);
 
   return null;
 };

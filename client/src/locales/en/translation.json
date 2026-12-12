@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Chembros Pharma",
-    "subtitle": "Pharmaceutical Research & Custom Chemical Synthesis"
+    "subtitle": "Precision Chemistry. Reliable Partnerships. Innovative Solutions."
   },
   "nav": {
     "home": "Home",
@@ -24,28 +24,33 @@
     "zh": "中文"
   },
   "hero": {
-    "headline": "Advancing Pharmaceutical Research Through Precision Chemistry",
-    "description": "Delivering reliable custom synthesis, impurity standards, and specialized research solutions for pharmaceutical and biotechnology industries.",
-    "exploreServices": "Explore Our Services",
-    "discussProject": "Discuss Your Project"
+    "headline": "Advancing pharmaceutical chemistry through expertise and innovation",
+    "description": "Custom synthesis · API intermediates · Pharmaceutical impurities · Fluorescent dyes · Specialty chemicals",
+    "exploreServices": "Explore Our Divisions",
+    "discussProject": "Request a Quote"
   },
   "home": {
-    "featuredTitle": "Featured Reference Standards & Intermediates",
-    "featuredSubtitle": "Well-characterized compounds supported by analytical verification and technical documentation.",
+    "stats": {
+      "experience": "years' industry experience",
+      "divisions": "specialised chemistry divisions",
+      "team": "dedicated chemistry professionals"
+    },
+    "featuredTitle": "Featured Research Compounds & Fluorophores",
+    "featuredSubtitle": "Drug-related research compounds, NIR cyanine dyes, fluorescein and rhodamine derivatives for research and analytical use.",
     "viewAllProducts": "View Full Catalogue",
-    "aboutTitle": "About Company",
-    "servicesTitle": "Our Services",
-    "servicesSubtitle": "Focused chemical synthesis and analytical support across pharmaceutical discovery and development.",
-    "whyChooseTitle": "Why Choose Us",
+    "aboutTitle": "Company at a Glance",
+    "servicesTitle": "Five Specialised Divisions",
+    "servicesSubtitle": "Focused expertise across the chemistry that pharmaceutical and life-science research depends on.",
+    "whyChooseTitle": "Why Choose Chembros Pharma",
     "rdTitle": "Research & Development",
-    "qualityTitle": "Quality Assurance",
-    "processTitle": "Working Process",
+    "qualityTitle": "Quality & Technical Capabilities",
+    "processTitle": "How a Custom Synthesis Project Runs",
     "learnMore": "Learn More",
     "readMore": "Read More"
   },
   "products": {
     "title": "Product Catalogue",
-    "subtitle": "Browse characterized impurity reference standards, nitrosamine standards, metabolites, stable-isotope labeled compounds, and custom intermediates.",
+    "subtitle": "Drug-related research compounds, NIR cyanine dyes, fluorescein & rhodamine fluorophores for research, analytical and development use.",
     "searchPlaceholder": "Search compound name, SKU, CAS number, or formula...",
     "allCategories": "All Categories",
     "allAvailability": "All Availability",
@@ -56,8 +61,28 @@
     "sortNameAsc": "Name (A–Z)",
     "sortNameDesc": "Name (Z–A)",
     "sortAvailability": "Stock Availability",
-    "sortPopular": "Most Viewed",
     "showingCount": "Showing {{count}} of {{total}} compounds",
+    "disclaimer": "All products are supplied for research, analytical and development use only, not for human or veterinary use. Drug-related compounds are research materials, not commercial APIs. Supply is subject to the patent and regulatory position in the customer's country.",
+    "conjugates": {
+      "eyebrow": "Custom Design",
+      "title": "Dye–drug conjugates, made to your design",
+      "subtitle": "Drug molecules or targeting ligands linked to a fluorescent dye, for imaging and target-engagement research.",
+      "handlesNote": "Each project includes design, synthesis, purification and characterisation. Common linker handles: carboxylic acid, NHS ester, maleimide, azide, alkyne and amine.",
+      "items": [
+        {
+          "title": "Rhodamine–drug conjugates",
+          "description": "Rhodamine B, TAMRA or Rhodamine 123 linked to a drug or ligand of your choice."
+        },
+        {
+          "title": "Fluorescein–drug conjugates",
+          "description": "Fluorescein or carboxyfluorescein linked to a drug, peptide or ligand."
+        },
+        {
+          "title": "NIR cyanine–drug conjugates",
+          "description": "IR-780, IR-783, IR-820 or ICG-type dyes linked to a drug or targeting ligand."
+        }
+      ]
+    },
     "noResultsTitle": "No matching compounds found",
     "noResultsDesc": "Adjust your search query or filters, or submit a custom synthesis inquiry for unlisted compounds.",
     "requestCustom": "Request Custom Synthesis",
@@ -71,126 +96,140 @@
     "appearance": "Appearance",
     "storage": "Storage Condition",
     "category": "Category",
-    "packSizes": "Standard Pack Sizes",
+    "packSizes": "Pack Sizes",
     "availability": "Availability",
     "priceRef": "Reference Price",
     "stock": {
       "in_stock": "In Stock",
       "low_stock": "Low Stock",
-      "out_of_stock": "Made to Order / Out of Stock"
+      "out_of_stock": "Enquire / Made to Order"
     },
     "details": {
       "breadcrumbHome": "Home",
       "breadcrumbProducts": "Products",
       "chemicalInfo": "Chemical Information",
-      "technicalSpecs": "Technical Specifications",
+      "technicalSpecs": "Catalogue Details",
       "overview": "Product Overview",
       "documents": "Technical Documentation",
       "downloadTds": "Download Technical Data Sheet (TDS)",
       "downloadSds": "Download Safety Data Sheet (SDS)",
-      "noDocuments": "Batch-specific Technical & Safety Data Sheets are supplied upon request or shipment.",
-      "contactSales": "Contact Sales",
-      "directInquiryTitle": "Product Inquiry & Quotation Request",
-      "directInquiryDesc": "Submit your required quantity and project timeline for this compound. Our scientific team responds within one business day.",
+      "noDocuments": "Analytical data supporting identity and purity, Certificate of Analysis, and project summary are confirmed in each proposal.",
+      "contactSales": "Contact Enquiries",
+      "directInquiryTitle": "Product Enquiry & Quotation Request",
+      "directInquiryDesc": "Share your required quantity and timeline for this compound. A chemist will review it and reply.",
       "relatedTitle": "Related Compounds",
-      "researchUseNotice": "Notice: Supplied strictly for laboratory research, analytical testing, and R&D use by qualified organizations."
+      "researchUseNotice": "Supplied for research, analytical and development use only, not for human or veterinary use."
     }
   },
   "forms": {
     "fullName": "Full Name",
-    "companyName": "Company Name",
+    "companyName": "Company / Organisation",
     "businessEmail": "Business Email",
-    "phone": "Phone Number",
+    "phone": "Phone Number (Optional)",
     "subject": "Subject",
     "message": "Message",
     "productName": "Product Name / Reference",
-    "selectProduct": "Select a catalog product (or leave custom below)",
-    "customProduct": "Or specify custom molecule / CAS / structure notes",
+    "selectProduct": "Select a catalogue compound (or specify custom below)",
+    "customProduct": "Or specify custom structure, CAS number, or service division",
     "requiredQuantity": "Required Quantity",
     "quantityPlaceholder": "e.g., 25 mg, 1 g, 50 g",
-    "projectRequirements": "Project Requirements",
-    "additionalMessage": "Additional Message",
-    "attachment": "File Attachment (Optional — Structure PDF, DOCX, PNG/JPG up to 10MB)",
+    "projectRequirements": "Project Description / Specifications",
+    "additionalMessage": "Additional Notes (e.g., NDA request)",
+    "attachment": "Supporting Files (Optional — Structure PDF, DOCX, PNG/JPG up to 10MB)",
     "chooseFile": "Choose File",
     "removeFile": "Remove",
-    "submitInquiry": "Submit Inquiry",
+    "submitInquiry": "Submit Enquiry",
     "submitQuote": "Submit Quote Request",
     "submitting": "Submitting...",
     "successTitle": "Submission Received",
-    "successMessage": "Thank you. Reference {{ref}} has been recorded and forwarded to our scientific team.",
+    "successMessage": "Thank you. Reference {{ref}} has been recorded and forwarded to our chemistry team.",
     "errorFallback": "Unable to submit your request. Please verify your entries and try again.",
     "validation": {
       "fullNameRequired": "Please enter your full name.",
       "emailRequired": "Please enter your business email address.",
       "emailInvalid": "Please enter a valid business email address.",
-      "subjectRequired": "Please enter a subject for your inquiry.",
+      "subjectRequired": "Please enter a subject for your enquiry.",
       "messageRequired": "Please enter your message or requirements.",
       "requirementsRequired": "Please describe your project requirements or target quantity."
     }
   },
   "pages": {
     "about": {
-      "bannerTitle": "About Us",
-      "bannerSubtitle": "Precision chemical synthesis, analytical rigor, and dedicated research partnerships.",
+      "bannerTitle": "About Chembros Pharma",
+      "bannerSubtitle": "Practical pharmaceutical chemistry experience combined with dedicated synthetic execution and confidentiality.",
+      "visionHeading": "Our Vision",
+      "missionHeading": "Our Mission",
+      "valuesHeading": "Core Values",
+      "teamHeading": "Our Expertise & Team",
+      "industriesHeading": "Industries We Serve",
       "expertiseHeading": "Scientific Expertise",
-      "capabilitiesHeading": "Research Capabilities",
-      "infrastructureHeading": "Laboratory Infrastructure",
-      "commitmentHeading": "Commitment to Quality"
+      "capabilitiesHeading": "Technical Capabilities",
+      "infrastructureHeading": "Collaborative Structure",
+      "commitmentHeading": "Confidentiality & Quality"
     },
     "services": {
-      "bannerTitle": "Our Services",
-      "bannerSubtitle": "Comprehensive synthetic chemistry and analytical reference solutions tailored to pharmaceutical timelines.",
-      "deliverablesTitle": "Key Deliverables",
-      "discussService": "Discuss This Service"
+      "bannerTitle": "Five Specialised Chemistry Divisions",
+      "bannerSubtitle": "Focused expertise across the chemistry that pharmaceutical and life-science research depends on.",
+      "deliverablesTitle": "What We Offer",
+      "approachTitle": "Our Approach",
+      "applicationsTitle": "Fluorophore Applications",
+      "discussService": "Enquire About This Division"
     },
     "rd": {
       "bannerTitle": "Research & Development",
-      "bannerSubtitle": "Driven by Science. Focused on Innovation.",
-      "equipmentTitle": "Key Laboratory Capabilities & Instrumentation"
+      "bannerSubtitle": "Sound chemistry, careful execution and decisions grounded in data.",
+      "equipmentTitle": "Technical & Synthetic Capabilities"
     },
     "quality": {
-      "bannerTitle": "Quality Assurance",
-      "bannerSubtitle": "Analytical verification, clear documentation, and reliable deliverables."
+      "bannerTitle": "Quality & Technical Capabilities",
+      "bannerSubtitle": "Quality is built into how we plan, run, check and record every reaction.",
+      "capabilitiesTitle": "Nine Core Quality & Technical Capabilities",
+      "techniquesTitle": "Analytical Characterisation Techniques",
+      "dataPackageTitle": "Typical Data Package"
     },
     "contact": {
       "bannerTitle": "Contact Us",
-      "bannerSubtitle": "Connect directly with our scientific and commercial coordination team.",
+      "bannerSubtitle": "Connect directly with our chemistry and commercial team.",
       "infoTitle": "Company Contact Details",
       "formTitle": "Send Us a Message",
-      "emailLabel": "General Inquiries",
-      "salesEmailLabel": "Sales & Quotations",
+      "companyLabel": "Company Name",
+      "websiteLabel": "Website",
+      "emailLabel": "General & Quotation Enquiries",
+      "salesEmailLabel": "Technical Enquiries",
       "phoneLabel": "Telephone",
-      "addressLabel": "Laboratory Address"
+      "addressLabel": "Address"
     },
     "quote": {
       "bannerTitle": "Request a Quote",
-      "bannerSubtitle": "Submit target product details, custom synthesis routes, or reference standard requirements.",
+      "bannerSubtitle": "Tell us about the structure, quantity and timeline. A chemist will review it and reply with questions or a proposal.",
       "formTitle": "Quotation & Custom Synthesis Form",
+      "confidentialityTitle": "Confidentiality & Direct Review",
+      "confidentialityNote": "Structures, routes and project specifications are treated in confidence; mutual NDAs are available on request.",
       "guidanceTitle": "What Helps Us Quote Faster",
       "guidanceItems": [
-        "Compound name, catalog SKU, or CAS registry number",
-        "Target quantity (mg, g, or multi-hundred-gram laboratory scale)",
-        "Minimum chromatographic purity and analytical data package requirements",
-        "Preferred delivery timeline or salt/isotopic specifications"
+        "Product name, catalogue SKU, CAS number, or chemical structure",
+        "Target quantity (mg, g, or larger development scale)",
+        "Agreed analytical characterisation and purity requirements",
+        "Required delivery timeline or salt/functional handle details"
       ]
     },
     "privacy": {
-      "bannerTitle": "Privacy Policy",
-      "bannerSubtitle": "How Chembros Pharma handles business inquiry records and privacy-conscious site metrics."
+      "bannerTitle": "Privacy & Confidentiality",
+      "bannerSubtitle": "How Chembros Pharma collects, stores, and protects business enquiry records and confidential structures."
     },
     "terms": {
       "bannerTitle": "Terms and Conditions",
-      "bannerSubtitle": "Research use guidelines, quotation terms, and commercial conditions."
+      "bannerSubtitle": "Website usage terms, product reference information, and research-use conditions."
     }
   },
   "footer": {
     "quickLinks": "Quick Links",
     "importantPages": "Important Pages",
-    "servicesTitle": "Services",
+    "servicesTitle": "Divisions",
     "productsTitle": "Products",
     "contactTitle": "Contact Information",
-    "socialTitle": "Connect With Us",
-    "privacyPolicy": "Privacy Policy",
+    "socialTitle": "Verified Channels",
+    "privacyPolicy": "Privacy & Confidentiality",
     "terms": "Terms & Conditions",
     "linkedin": "LinkedIn"
   },

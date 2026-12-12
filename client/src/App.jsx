@@ -28,9 +28,7 @@ const AdminProductFormPage = lazy(() => import('./pages/admin/AdminProductFormPa
 const AdminInventoryPage = lazy(() => import('./pages/admin/AdminInventoryPage.jsx'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage.jsx'));
 const AdminInquiriesPage = lazy(() => import('./pages/admin/AdminInquiriesPage.jsx'));
-const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage.jsx'));
-const AdminContentPage = lazy(() => import('./pages/admin/AdminContentPage.jsx'));
-const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage.jsx'));
+const AdminAccountPage = lazy(() => import('./pages/admin/AdminAccountPage.jsx'));
 
 const renderPublicChildren = () => (
   <>
@@ -70,9 +68,7 @@ const App = () => {
                   <Route path="inventory" element={<AdminInventoryPage />} />
                   <Route path="categories" element={<AdminCategoriesPage />} />
                   <Route path="inquiries" element={<AdminInquiriesPage />} />
-                  <Route path="analytics" element={<AdminAnalyticsPage />} />
-                  <Route path="content" element={<AdminContentPage />} />
-                  <Route path="settings" element={<AdminSettingsPage />} />
+                  <Route path="account" element={<AdminAccountPage />} />
                 </Route>
               </Route>
 

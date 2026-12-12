@@ -1,36 +1,26 @@
-# Chembros Lifesciences — Pharmaceutical Research & Custom Synthesis Platform
+# Chembros Pharma — Pharmaceutical Research & Custom Synthesis Platform
 
-A complete, production-ready MERN-stack corporate pharmaceutical website and integrated administration dashboard inspired by institutional pharmaceutical research standards.
+A production-oriented MERN-stack corporate pharmaceutical website and simplified administration portal for product management, read-only stock monitoring, and customer inquiry management.
 
 ## Architecture Overview
 
-- **Frontend (`client/`)**: React 18, Vite, JavaScript, Tailwind CSS, React Router DOM, Axios, Lucide React, Recharts, `i18next` / `react-i18next` (`en`, `fr`, `zh`).
-- **Backend (`server/`)**: Node.js, Express.js, MongoDB & Mongoose, JWT Authentication (`tokenVersion` session revocation), `bcrypt`, `multer`, Cloudinary SDK (with safe local disk fallback), `express-validator`, Helmet, CORS, Rate Limiting, Nodemailer, and PDFKit.
+- **Frontend (`client/`)**: React 18, Vite, JavaScript, Tailwind CSS, React Router DOM, Axios, Lucide React, `i18next` / `react-i18next` (`en`, `fr`, `zh`).
+- **Backend (`server/`)**: Node.js, Express.js, MongoDB Atlas & Mongoose (`sanitizeFilter`), HttpOnly Cookie JWT Authentication (`tokenVersion` session revocation + CSRF token protection), `bcrypt`, `multer`, Cloudinary SDK (with local disk fallback & private inquiry attachment storage), `express-validator`, Helmet CSP, strict CORS, and Rate Limiting.
 
 ### Core Modules
 1. **Multilingual Public Website (`/` + `/en/*`, `/fr/*`, `/zh/*`)**:
    - Home, About Us, Services, Products, Product Details, Research & Development, Quality Assurance, Contact Us, Request a Quote, Privacy Policy, and Terms & Conditions.
-   - Dynamic `hreflang`, canonical URLs, localized `<title>` & meta descriptions, and dynamic multilingual XML sitemap (`/sitemap.xml`).
-   - Dynamic B2B Product Catalogue with search, category filter, A–Z compound index, availability filter, sorting, pagination, and downloadable TDS/SDS PDFs.
-2. **Admin Dashboard (`/admin/login` & `/admin/dashboard`)**:
-   - Real-time MongoDB-backed KPIs (Visitors, Unique Visitors, Page Views, Products, Low Stock, Out of Stock, Inquiries) with Recharts trends and date range filters.
-   - Full Product CRUD with trilingual (`EN` / `FR` / `ZH`) fields, multi-image uploads, and TDS/SDS PDF uploads.
-   - Inventory Management with automatic `in_stock` / `low_stock` / `out_of_stock` status calculation, stock adjustment logs, and low-stock notifications.
-   - Privacy-conscious Visitor Analytics (bot filtering, 30s refresh deduplication, hashed visitor tracking without storing plain-text IPs).
-   - Customer Inquiry & Quotation Management with status workflow, attachment downloads, and internal notes.
-   - Category Management with multilingual titles and bulk product assignment.
-   - Website Content CMS & Company Settings (edit homepage, services, R&D, QA, legal policies, contact details, logo, enabled languages, and notification preferences without editing source code).
+   - Dynamic `hreflang`, canonical URLs, localized `<title>` & meta descriptions, `robots.txt`, and dynamic XML sitemap (`/sitemap.xml`).
+   - Product catalog displaying real MongoDB Atlas products when available, or 4 frontend demo products when the database contains no products (without ever inserting demo products into MongoDB).
+2. **Admin Portal (`/admin/login` & `/admin/dashboard`)**:
+   - **Dashboard**: Displays Total Products, In-Stock Products, Low-Stock Products, Out-of-Stock Products, and Total Inquiries.
+   - **Product Management**: Add, update, view details, delete products (including categories, images, descriptions, reference pricing, and stock quantities).
+   - **Stock Overview (Read-Only)**: Displays Total, In-Stock, Low-Stock, Out-of-Stock counts and Available Stock Quantity calculated from database records.
+   - **Inquiry Management**: View submitted inquiries, inspect contact details/messages/attachments, and delete inquiries.
 
 ---
 
-## Prerequisites
-
-- **Node.js**: v20+ (tested on Node v22.17.0)
-- **MongoDB**: Local MongoDB Server (8.x) or MongoDB Atlas connection string
-
----
-
-## Setup & Installation
+## Setup & Configuration
 
 ### 1. Configure Backend Environment
 
@@ -39,75 +29,36 @@ cd server
 cp .env.example .env
 ```
 
-Review `server/.env` and configure:
-- `MONGODB_URI`: Your MongoDB connection string (e.g. `mongodb://127.0.0.1:27017/chembros_pharma`)
-- `JWT_SECRET`: A strong random string (at least 32+ characters)
-- `ANALYTICS_SALT`: A random secret salt for privacy-preserving visitor hashes
-- `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`: Initial administrator credentials used by the seed script
-- *(Optional)* `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (if omitted, uploaded images/PDFs are safely stored locally in `server/uploads/` and served at `/uploads/...`)
-- *(Optional)* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `COMPANY_NOTIFICATION_EMAIL` for email alerts on new customer inquiries and password resets
+Configure `server/.env`:
+- `MONGODB_URI`: MongoDB Atlas connection string (`mongodb+srv://...`)
+- `JWT_SECRET`: Strong random secret (at least 32 characters; never use dev/example values in production)
+- `PUBLIC_SITE_URL` and `CLIENT_URL`: Production HTTPS origin(s), e.g., `https://chembrospharma.com`
+- `LOW_STOCK_THRESHOLD`: Default low-stock threshold (default: `5`)
+- `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`: Initial administrator credentials used only by `npm run seed`
+- *(Optional)* `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- *(Optional)* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (for admin password reset emails)
 
-### 2. Install Dependencies
+### 2. Install & Seed Initial Admin + Categories
 
 ```bash
-# Backend
 cd server
 npm install
+npm run seed
 
-# Frontend
 cd ../client
 npm install
 ```
 
-### 3. Seed Initial Admin, Categories, Website Content & Sample Reference Standards
+`npm run seed` creates only the initial `super_admin` user, primary website configuration, and default product categories (never demo products).
+
+### 3. Build & Run
 
 ```bash
-cd server
-npm run seed
+# Development (two terminals)
+cd server && npm run dev
+cd client && npm run dev
+
+# Production build & run
+cd client && npm run build
+cd ../server && SERVE_CLIENT_DIST=true npm start
 ```
-
-This creates:
-- Initial `super_admin` account using `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `server/.env`
-- Complete trilingual `WebsiteContent` configuration
-- 5 pharmaceutical reference standard & intermediate categories
-- 10 characterized catalog products with chemical structure SVGs and generated TDS & SDS PDF documents
-
-*(Note: Analytics collections `Visitor` and `PageView` are intentionally never pre-seeded so dashboard analytics strictly reflect actual recorded site activity.)*
-
-### 4. Run in Development
-
-Start both servers in separate terminals:
-
-```bash
-# Terminal 1 — Backend API (http://localhost:5000)
-cd server
-npm run dev
-
-# Terminal 2 — Frontend Vite Dev Server (http://localhost:5173)
-cd client
-npm run dev
-```
-
-Vite automatically proxies `/api`, `/uploads`, and `/sitemap.xml` to `http://localhost:5000`.
-
-### 5. Run Production Build & Automated API Tests
-
-```bash
-# Build frontend
-cd client
-npm run build
-
-# Run backend API integration tests
-cd ../server
-node --test tests/api.test.js
-```
-
----
-
-## Key URLs
-
-- **Public Website**: `http://localhost:5173/` (also `/en/`, `/fr/`, `/zh/`)
-- **Admin Login**: `http://localhost:5173/admin/login`
-- **Admin Dashboard**: `http://localhost:5173/admin/dashboard`
-- **Multilingual Sitemap**: `http://localhost:5000/sitemap.xml`
-- **API Health Check**: `http://localhost:5000/api/health`

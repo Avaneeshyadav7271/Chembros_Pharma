@@ -1,4 +1,5 @@
 import Product from '../models/Product.js';
+import { getEnvConfig } from '../config/env.js';
 
 const STATIC_PUBLIC_PATHS = [
   '/',
@@ -23,12 +24,17 @@ const escapeXml = (str = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-export const generateMultilingualSitemap = async (baseUrl) => {
-  const cleanBase = baseUrl.replace(/\/$/, '');
+export const generateMultilingualSitemap = async () => {
+  const { publicSiteUrl } = getEnvConfig();
+  const cleanBase = publicSiteUrl.replace(/\/+$/, '');
   const activeProducts = await Product.find({ status: 'active' }).select('slug updatedAt').lean();
 
   const paths = [
-    ...STATIC_PUBLIC_PATHS.map((p) => ({ path: p, lastmod: new Date().toISOString(), priority: p === '/' ? '1.0' : '0.8' })),
+    ...STATIC_PUBLIC_PATHS.map((p) => ({
+      path: p,
+      lastmod: new Date().toISOString(),
+      priority: p === '/' ? '1.0' : '0.8'
+    })),
     ...activeProducts.map((prod) => ({
       path: `/products/${prod.slug}`,
       lastmod: (prod.updatedAt || new Date()).toISOString(),
@@ -39,17 +45,26 @@ export const generateMultilingualSitemap = async (baseUrl) => {
   const urlNodes = [];
 
   for (const item of paths) {
+    const alternates = LANGUAGES.map((altLang) => {
+      const altPath = item.path === '/' ? `/${altLang}` : `/${altLang}${item.path}`;
+      return `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${escapeXml(`${cleanBase}${altPath}`)}" />`;
+    }).join('\n');
+    const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${cleanBase}${item.path}`)}" />`;
+
+    // Default canonical public URL
+    urlNodes.push(`  <url>
+    <loc>${escapeXml(`${cleanBase}${item.path}`)}</loc>
+    <lastmod>${item.lastmod}</lastmod>
+    <priority>${item.priority}</priority>
+${alternates}
+${xDefault}
+  </url>`);
+
+    // Localized public URLs (/en/*, /fr/*, /zh/*)
     for (const lang of LANGUAGES) {
       const localizedPath = item.path === '/' ? `/${lang}` : `/${lang}${item.path}`;
-      const loc = `${cleanBase}${localizedPath}`;
-      const alternates = LANGUAGES.map((altLang) => {
-        const altPath = item.path === '/' ? `/${altLang}` : `/${altLang}${item.path}`;
-        return `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${escapeXml(`${cleanBase}${altPath}`)}" />`;
-      }).join('\n');
-      const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${cleanBase}${item.path}`)}" />`;
-
       urlNodes.push(`  <url>
-    <loc>${escapeXml(loc)}</loc>
+    <loc>${escapeXml(`${cleanBase}${localizedPath}`)}</loc>
     <lastmod>${item.lastmod}</lastmod>
     <priority>${item.priority}</priority>
 ${alternates}

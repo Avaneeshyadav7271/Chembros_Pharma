@@ -39,13 +39,31 @@ export const getLocalizedText = (langMap, lang = 'en', fallback = '') => {
   return langMap?.[lang] || langMap?.en || langMap?.fr || langMap?.zh || fallback;
 };
 
+export const safeHref = (url = '', { allowRelative = true, fallback = '#' } = {}) => {
+  if (typeof url !== 'string') return fallback;
+  const trimmed = url.trim();
+  if (!trimmed) return fallback;
+  if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+};
+
 export const resolveAssetUrl = (url = '') => {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
   const apiOrigin = import.meta.env.VITE_API_ORIGIN || '';
-  if (url.startsWith('/uploads/') && apiOrigin) {
+  if ((url.startsWith('/uploads/') || url.startsWith('/api/')) && apiOrigin) {
     return `${apiOrigin.replace(/\/$/, '')}${url}`;
   }
   return url;

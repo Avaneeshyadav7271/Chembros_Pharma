@@ -1,14 +1,5 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
-
-const internalNoteSchema = new mongoose.Schema(
-  {
-    note: { type: String, required: true, trim: true, maxlength: 2000 },
-    authorName: { type: String, default: 'Admin' },
-    authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
-    createdAt: { type: Date, default: Date.now }
-  },
-  { _id: true }
-);
 
 const inquirySchema = new mongoose.Schema(
   {
@@ -40,7 +31,7 @@ const inquirySchema = new mongoose.Schema(
       required: [true, 'Business email is required'],
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address']
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Please provide a valid email address']
     },
     phone: {
       type: String,
@@ -87,19 +78,10 @@ const inquirySchema = new mongoose.Schema(
     attachment: {
       url: { type: String, default: '' },
       publicId: { type: String, default: '' },
+      storageKey: { type: String, default: '', select: false },
       filename: { type: String, default: '' },
       mimetype: { type: String, default: '' },
       size: { type: Number, default: 0 }
-    },
-    status: {
-      type: String,
-      enum: ['new', 'in_progress', 'responded', 'completed', 'rejected'],
-      default: 'new',
-      index: true
-    },
-    internalNotes: {
-      type: [internalNoteSchema],
-      default: []
     },
     language: {
       type: String,
@@ -110,16 +92,14 @@ const inquirySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-inquirySchema.pre('save', async function generateInquiryNumber(next) {
-  if (this.inquiryNumber) return next();
+inquirySchema.pre('save', async function generateInquiryNumber() {
+  if (this.inquiryNumber) return;
   const year = new Date().getFullYear();
-  const rand = Math.floor(10000 + Math.random() * 90000);
-  this.inquiryNumber = `INQ-${year}-${rand}`;
-  next();
+  const token = crypto.randomBytes(4).toString('hex').toUpperCase();
+  this.inquiryNumber = `INQ-${year}-${token}`;
 });
 
 inquirySchema.index({ createdAt: -1 });
-inquirySchema.index({ status: 1, createdAt: -1 });
 
 const Inquiry = mongoose.model('Inquiry', inquirySchema);
 export default Inquiry;

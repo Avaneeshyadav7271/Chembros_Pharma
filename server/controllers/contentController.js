@@ -1,7 +1,13 @@
 import WebsiteContent from '../models/WebsiteContent.js';
 import { getDefaultWebsiteContent } from '../services/defaultContentService.js';
-import { uploadBuffer } from '../services/storageService.js';
-import AppError from '../utils/AppError.js';
+import { getEnvConfig } from '../config/env.js';
+
+const normalizeWhatsappNumber = (raw = '') => {
+  const digits = String(raw || '').replace(/[^\d]/g, '');
+  if (digits.length < 8 || digits.length > 15) return '';
+  if (/^0+$/.test(digits) || digits === '1234567890' || digits === '9876543210') return '';
+  return digits;
+};
 
 export const ensurePrimaryContent = async () => {
   let doc = await WebsiteContent.findOne({ key: 'primary' });
@@ -14,77 +20,20 @@ export const ensurePrimaryContent = async () => {
 export const getPublicContent = async (req, res, next) => {
   try {
     const doc = await ensurePrimaryContent();
+    const defaults = getDefaultWebsiteContent();
+    const { whatsappNumber } = getEnvConfig();
     const content = doc.toObject();
+
     if (content.settings?.notifications) {
       delete content.settings.notifications;
     }
+    content.companyInfo = {
+      ...(content.companyInfo || {}),
+      whatsappNumber: normalizeWhatsappNumber(whatsappNumber || content.companyInfo?.whatsappNumber || '')
+    };
+    content.legal = defaults.legal;
+
     return res.json({ success: true, content });
-  } catch (err) {
-    return next(err);
-  }
-};
-
-export const getAdminContent = async (req, res, next) => {
-  try {
-    const doc = await ensurePrimaryContent();
-    return res.json({ success: true, content: doc });
-  } catch (err) {
-    return next(err);
-  }
-};
-
-export const updateAdminContent = async (req, res, next) => {
-  try {
-    const doc = await ensurePrimaryContent();
-    const allowedSections = [
-      'companyInfo',
-      'banner',
-      'hero',
-      'about',
-      'services',
-      'whyChooseUs',
-      'researchDevelopment',
-      'qualityAssurance',
-      'workingProcess',
-      'cta',
-      'footer',
-      'legal'
-    ];
-
-    for (const section of allowedSections) {
-      if (req.body[section] !== undefined) {
-        doc[section] = req.body[section];
-        doc.markModified(section);
-      }
-    }
-
-    doc.updatedBy = req.admin._id;
-    await doc.save();
-
-    return res.json({
-      success: true,
-      message: 'Website content updated successfully.',
-      content: doc
-    });
-  } catch (err) {
-    return next(err);
-  }
-};
-
-export const uploadCmsAsset = async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return next(new AppError('Please choose an image file to upload.', 400));
-    }
-    const folder = String(req.body.folder || 'cms').replace(/[^a-zA-Z0-9/_-]/g, '');
-    const uploaded = await uploadBuffer(req.file, folder || 'cms', 'image');
-    return res.json({
-      success: true,
-      asset: {
-        url: uploaded.url,
-        publicId: uploaded.publicId
-      }
-    });
   } catch (err) {
     return next(err);
   }

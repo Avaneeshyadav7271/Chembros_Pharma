@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BrandLogo from '../../components/common/BrandLogo.jsx';
+import SeoHead from '../../components/common/SeoHead.jsx';
 
 const AdminLoginPage = () => {
   const { login } = useAuth();
@@ -32,14 +33,15 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7F9] px-4 py-10">
-      <div className="w-full max-w-md rounded border border-[#E3E8ED] bg-white p-5 shadow-subtle sm:p-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F5F7] px-4 py-10">
+      <SeoHead title="Administrator Sign In" noindex />
+      <div className="w-full max-w-md rounded border border-[#E4E7EC] bg-white p-5 shadow-subtle sm:p-8">
         <div className="mb-6 flex justify-center">
           <BrandLogo companyName="Chembros Pharma" subtitle="Administration Portal" variant="dark" />
         </div>
 
-        <h1 className="text-center text-xl font-bold text-[#183153]">Administrator Sign In</h1>
-        <p className="mt-1 text-center text-xs text-[#687583]">
+        <h1 className="text-center text-xl font-bold text-[#1F2430]">Administrator Sign In</h1>
+        <p className="mt-1 text-center text-xs text-[#5B6270]">
           Sign in with your authorized administrator credentials to manage products, inquiries, and website content.
         </p>
 
@@ -51,9 +53,9 @@ const AdminLoginPage = () => {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#183153]">Email Address</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Email Address</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687583]" />
+              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6270]" />
               <input
                 type="email"
                 required
@@ -66,9 +68,9 @@ const AdminLoginPage = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#183153]">Password</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687583]" />
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6270]" />
               <input
                 type="password"
                 required
@@ -81,7 +83,7 @@ const AdminLoginPage = () => {
           </div>
 
           <div className="flex items-center justify-end">
-            <Link to="/admin/forgot-password" className="text-xs font-medium text-[#315B85] hover:underline">
+            <Link to="/admin/forgot-password" className="text-xs font-medium text-[#D7262E] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -91,8 +93,8 @@ const AdminLoginPage = () => {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-[#E3E8ED] pt-4 text-center">
-          <Link to="/" className="text-xs font-medium text-[#687583] hover:text-[#183153]">
+        <div className="mt-6 border-t border-[#E4E7EC] pt-4 text-center">
+          <Link to="/" className="text-xs font-medium text-[#5B6270] hover:text-[#1F2430]">
             Return to Public Website
           </Link>
         </div>

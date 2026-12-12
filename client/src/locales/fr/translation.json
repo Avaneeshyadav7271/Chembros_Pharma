@@ -1,16 +1,16 @@
 {
   "brand": {
     "name": "Chembros Pharma",
-    "subtitle": "Recherche Pharmaceutique et Synthèse Chimique sur Mesure"
+    "subtitle": "Chimie de Précision. Partenariats Fiables. Solutions Innovantes."
   },
   "nav": {
     "home": "Accueil",
     "about": "À Propos",
-    "services": "Services",
+    "services": "Divisions",
     "products": "Produits",
     "allProducts": "Tous les Produits",
     "rd": "Recherche & Développement",
-    "quality": "Qualité",
+    "quality": "Qualité & Capacités",
     "contact": "Contact",
     "requestQuote": "Demander un Devis",
     "searchPlaceholder": "Rechercher par nom, SKU ou numéro CAS...",
@@ -24,28 +24,33 @@
     "zh": "中文"
   },
   "hero": {
-    "headline": "Faire Progresser la Recherche Pharmaceutique par la Chimie de Précision",
-    "description": "Fournir des solutions fiables de synthèse sur mesure, d'étalons d'impuretés et de recherche spécialisée pour les industries pharmaceutiques et biotechnologiques.",
-    "exploreServices": "Découvrir Nos Services",
-    "discussProject": "Discuter de Votre Projet"
+    "headline": "Faire progresser la chimie pharmaceutique par l’expertise et l’innovation",
+    "description": "Synthèse sur mesure · Intermédiaires API · Impuretés pharmaceutiques · Colorants fluorescents · Produits chimiques de spécialité",
+    "exploreServices": "Découvrir Nos Divisions",
+    "discussProject": "Demander un Devis"
   },
   "home": {
-    "featuredTitle": "Étalons de Référence et Intermédiaires Vedettes",
-    "featuredSubtitle": "Composés caractérisés accompagnés d'une vérification analytique et d'une documentation technique complète.",
+    "stats": {
+      "experience": "ans d'expérience industrielle",
+      "divisions": "divisions chimiques spécialisées",
+      "team": "chimistes dédiés"
+    },
+    "featuredTitle": "Composés de Recherche & Fluorophores Vedettes",
+    "featuredSubtitle": "Composés de recherche pharmaceutique, cyanines PIR, fluorescéines et rhodamines pour la R&D.",
     "viewAllProducts": "Voir Tout le Catalogue",
-    "aboutTitle": "À Propos de l'Entreprise",
-    "servicesTitle": "Nos Services",
-    "servicesSubtitle": "Synthèse chimique ciblée et support analytique pour la découverte et le développement pharmaceutique.",
-    "whyChooseTitle": "Pourquoi Nous Choisir",
+    "aboutTitle": "Aperçu de l’Entreprise",
+    "servicesTitle": "Cinq Divisions Spécialisées",
+    "servicesSubtitle": "Une expertise ciblée au service de la recherche pharmaceutique et des sciences de la vie.",
+    "whyChooseTitle": "Pourquoi Choisir Chembros Pharma",
     "rdTitle": "Recherche & Développement",
-    "qualityTitle": "Assurance Qualité",
-    "processTitle": "Notre Processus de Travail",
+    "qualityTitle": "Qualité & Capacités Techniques",
+    "processTitle": "Déroulement d’un Projet de Synthèse",
     "learnMore": "En Savoir Plus",
     "readMore": "Lire la Suite"
   },
   "products": {
     "title": "Catalogue de Produits",
-    "subtitle": "Parcourez nos étalons d'impuretés, nitrosamines, métabolites, composés marqués aux isotopes stables et intermédiaires sur mesure.",
+    "subtitle": "Composés de recherche pharmaceutique, colorants cyanines PIR, fluorescéine et rhodamines pour la recherche et l’analyse.",
     "searchPlaceholder": "Rechercher un nom, SKU, numéro CAS ou formule...",
     "allCategories": "Toutes les Catégories",
     "allAvailability": "Toute Disponibilité",
@@ -56,8 +61,28 @@
     "sortNameAsc": "Nom (A–Z)",
     "sortNameDesc": "Nom (Z–A)",
     "sortAvailability": "Disponibilité en Stock",
-    "sortPopular": "Les Plus Consultés",
     "showingCount": "Affichage de {{count}} sur {{total}} composés",
+    "disclaimer": "Tous les produits sont fournis exclusivement pour la recherche, l’analyse et le développement, et non pour un usage humain ou vétérinaire. Les composés liés aux médicaments sont des matériaux de recherche, et non des API commerciaux.",
+    "conjugates": {
+      "eyebrow": "Conception sur Mesure",
+      "title": "Conjugués colorant–médicament sur mesure",
+      "subtitle": "Molécules actives ou ligands de ciblage couplés à un fluorophore pour la recherche en imagerie.",
+      "handlesNote": "Chaque projet inclut conception, synthèse, purification et caractérisation (fonctions acide carboxylique, ester NHS, maléimide, azoture, alcyne, amine).",
+      "items": [
+        {
+          "title": "Conjugués rhodamine–médicament",
+          "description": "Rhodamine B, TAMRA ou Rhodamine 123 liés au médicament ou ligand de votre choix."
+        },
+        {
+          "title": "Conjugués fluorescéine–médicament",
+          "description": "Fluorescéine ou carboxyfluorescéine couplées à une molécule, peptide ou ligand."
+        },
+        {
+          "title": "Conjugués cyanine PIR–médicament",
+          "description": "Colorants IR-780, IR-783, IR-820 ou analogues ICG liés à un médicament ou ligand."
+        }
+      ]
+    },
     "noResultsTitle": "Aucun composé correspondant trouvé",
     "noResultsDesc": "Modifiez votre recherche ou vos filtres, ou soumettez une demande de synthèse sur mesure.",
     "requestCustom": "Demander une Synthèse sur Mesure",
@@ -71,46 +96,46 @@
     "appearance": "Aspect",
     "storage": "Conditions de Stockage",
     "category": "Catégorie",
-    "packSizes": "Conditionnements Standards",
+    "packSizes": "Conditionnements",
     "availability": "Disponibilité",
     "priceRef": "Prix Indicatif",
     "stock": {
       "in_stock": "En Stock",
       "low_stock": "Stock Limité",
-      "out_of_stock": "Sur Commande / Épuisé"
+      "out_of_stock": "Sur Commande / Devis"
     },
     "details": {
       "breadcrumbHome": "Accueil",
       "breadcrumbProducts": "Produits",
       "chemicalInfo": "Informations Chimiques",
-      "technicalSpecs": "Spécifications Techniques",
+      "technicalSpecs": "Détails du Catalogue",
       "overview": "Présentation du Produit",
       "documents": "Documentation Technique",
       "downloadTds": "Télécharger la Fiche Technique (TDS)",
       "downloadSds": "Télécharger la Fiche de Sécurité (FDS / SDS)",
-      "noDocuments": "Les fiches techniques et de sécurité spécifiques au lot sont fournies sur demande ou à l'expédition.",
-      "contactSales": "Contacter les Ventes",
+      "noDocuments": "Les données analytiques, le Certificat d’Analyse et le rapport de synthèse sont confirmés dans chaque proposition.",
+      "contactSales": "Nous Contacter",
       "directInquiryTitle": "Demande d'Information et de Devis Produit",
-      "directInquiryDesc": "Indiquez la quantité souhaitée et vos délais. Notre équipe scientifique vous répond sous un jour ouvré.",
+      "directInquiryDesc": "Indiquez la quantité souhaitée et vos délais ; un chimiste étudiera votre demande.",
       "relatedTitle": "Composés Associés",
-      "researchUseNotice": "Avertissement : Fourni exclusivement pour la recherche en laboratoire et le développement analytique par des professionnels qualifiés."
+      "researchUseNotice": "Fourni exclusivement pour la recherche, l’analyse et le développement ; non destiné à un usage humain ou vétérinaire."
     }
   },
   "forms": {
     "fullName": "Nom Complet",
-    "companyName": "Nom de l'Entreprise",
+    "companyName": "Entreprise / Organisation",
     "businessEmail": "E-mail Professionnel",
-    "phone": "Numéro de Téléphone",
+    "phone": "Téléphone (Optionnel)",
     "subject": "Objet",
     "message": "Message",
     "productName": "Nom du Produit / Référence",
     "selectProduct": "Sélectionner un produit du catalogue (ou préciser ci-dessous)",
-    "customProduct": "Ou préciser une molécule sur mesure / CAS / structure",
+    "customProduct": "Ou préciser une structure, numéro CAS ou division",
     "requiredQuantity": "Quantité Requise",
     "quantityPlaceholder": "ex. : 25 mg, 1 g, 50 g",
-    "projectRequirements": "Exigences du Projet",
-    "additionalMessage": "Message Complémentaire",
-    "attachment": "Pièce Jointe (Optionnel — PDF, DOCX, PNG/JPG max. 10 Mo)",
+    "projectRequirements": "Description & Spécifications du Projet",
+    "additionalMessage": "Remarques complémentaires (ex. souhait d'un NDA)",
+    "attachment": "Fichiers joints (Optionnel — PDF, DOCX, PNG/JPG max. 10 Mo)",
     "chooseFile": "Choisir un Fichier",
     "removeFile": "Supprimer",
     "submitInquiry": "Envoyer la Demande",
@@ -130,66 +155,80 @@
   },
   "pages": {
     "about": {
-      "bannerTitle": "À Propos de Nous",
-      "bannerSubtitle": "Synthèse chimique de précision, rigueur analytique et partenariats scientifiques durables.",
+      "bannerTitle": "À Propos de Chembros Pharma",
+      "bannerSubtitle": "Expérience pharmaceutique pratique, chimistes dédiés et confidentialité stricte.",
+      "visionHeading": "Notre Vision",
+      "missionHeading": "Notre Mission",
+      "valuesHeading": "Nos Valeurs Fondamentales",
+      "teamHeading": "Notre Expertise et Notre Équipe",
+      "industriesHeading": "Secteurs Accompagnés",
       "expertiseHeading": "Expertise Scientifique",
-      "capabilitiesHeading": "Capacités de Recherche",
-      "infrastructureHeading": "Infrastructure de Laboratoire",
-      "commitmentHeading": "Engagement Qualité"
+      "capabilitiesHeading": "Capacités Techniques",
+      "infrastructureHeading": "Organisation Collaborative",
+      "commitmentHeading": "Confidentialité et Qualité"
     },
     "services": {
-      "bannerTitle": "Nos Services",
-      "bannerSubtitle": "Solutions complètes de chimie de synthèse et d'étalons analytiques adaptées aux échéances pharmaceutiques.",
-      "deliverablesTitle": "Livrables Clés",
-      "discussService": "Discuter de ce Service"
+      "bannerTitle": "Cinq Divisions Chimiques Spécialisées",
+      "bannerSubtitle": "Une expertise ciblée couvrant les besoins essentiels de la recherche pharmaceutique.",
+      "deliverablesTitle": "Notre Offre",
+      "approachTitle": "Notre Approche",
+      "applicationsTitle": "Applications des Fluorophores",
+      "discussService": "Demander un Devis pour cette Division"
     },
     "rd": {
       "bannerTitle": "Recherche & Développement",
-      "bannerSubtitle": "Guidés par la Science. Centrés sur l'Innovation.",
-      "equipmentTitle": "Équipements et Capacités de Laboratoire"
+      "bannerSubtitle": "Une chimie rigoureuse, une exécution soignée et des décisions fondées sur les données.",
+      "equipmentTitle": "Capacités Techniques et Synthétiques"
     },
     "quality": {
-      "bannerTitle": "Assurance Qualité",
-      "bannerSubtitle": "Vérification analytique, documentation structurée et livrables fiables."
+      "bannerTitle": "Qualité & Capacités Techniques",
+      "bannerSubtitle": "La qualité est intégrée dans la planification, l’exécution et le suivi de chaque réaction.",
+      "capabilitiesTitle": "Neuf Capacités Qualité et Techniques",
+      "techniquesTitle": "Techniques de Caractérisation Analytique",
+      "dataPackageTitle": "Dossier Analytique Type"
     },
     "contact": {
       "bannerTitle": "Contactez-Nous",
-      "bannerSubtitle": "Échangez directement avec notre équipe de coordination scientifique et commerciale.",
+      "bannerSubtitle": "Échangez directement avec notre équipe scientifique et commerciale.",
       "infoTitle": "Coordonnées de l'Entreprise",
       "formTitle": "Envoyer un Message",
-      "emailLabel": "Demandes Générales",
-      "salesEmailLabel": "Ventes & Devis",
+      "companyLabel": "Raison Sociale",
+      "websiteLabel": "Site Web",
+      "emailLabel": "Demandes & Devis",
+      "salesEmailLabel": "Coordination Technique",
       "phoneLabel": "Téléphone",
-      "addressLabel": "Adresse du Laboratoire"
+      "addressLabel": "Adresse"
     },
     "quote": {
       "bannerTitle": "Demander un Devis",
-      "bannerSubtitle": "Soumettez vos besoins en produits catalogue, synthèses sur mesure ou étalons de référence.",
+      "bannerSubtitle": "Transmettez structure, quantité et calendrier. Un chimiste étudiera votre projet et répondra rapidement.",
       "formTitle": "Formulaire de Devis et Synthèse sur Mesure",
+      "confidentialityTitle": "Confidentialité et Analyse Directe",
+      "confidentialityNote": "Vos structures, voies et spécifications restent confidentielles ; accord NDA disponible sur demande.",
       "guidanceTitle": "Informations Utiles pour Accélérer Votre Devis",
       "guidanceItems": [
-        "Nom du composé, SKU du catalogue ou numéro CAS",
-        "Quantité cible (mg, g ou échelle laboratoire jusqu'au kilogramme)",
-        "Pureté chromatographique minimale et dossier analytique requis",
-        "Délais souhaités ou spécifications de sel / marquage isotopique"
+        "Nom du composé, SKU du catalogue, numéro CAS ou structure",
+        "Quantité cible (mg, g ou lot de développement)",
+        "Exigences analytiques et niveau de pureté souhaité",
+        "Calendrier souhaité ou spécifications particulières"
       ]
     },
     "privacy": {
-      "bannerTitle": "Politique de Confidentialité",
-      "bannerSubtitle": "Gestion des données professionnelles et mesure d'audience respectueuse de la vie privée."
+      "bannerTitle": "Confidentialité & Protection des Données",
+      "bannerSubtitle": "Comment Chembros Pharma protège vos demandes et informations techniques confidentielles."
     },
     "terms": {
       "bannerTitle": "Conditions Générales",
-      "bannerSubtitle": "Conditions d'utilisation en recherche, validité des devis et dispositions commerciales."
+      "bannerSubtitle": "Conditions d'utilisation du site, informations produits et usage exclusif en recherche."
     }
   },
   "footer": {
     "quickLinks": "Liens Rapides",
     "importantPages": "Pages Importantes",
-    "servicesTitle": "Services",
+    "servicesTitle": "Divisions",
     "productsTitle": "Produits",
     "contactTitle": "Coordonnées",
-    "socialTitle": "Réseaux",
+    "socialTitle": "Canaux Vérifiés",
     "privacyPolicy": "Politique de Confidentialité",
     "terms": "Conditions Générales",
     "linkedin": "LinkedIn"
