@@ -1,16 +1,11 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3,
   Boxes,
-  FileEdit,
-  FolderTree,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
   Package,
-  PlusCircle,
-  Settings,
   X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -18,19 +13,20 @@ import BrandLogo from '../common/BrandLogo.jsx';
 
 const NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/products', label: 'Products', icon: Package, end: true },
-  { to: '/admin/products/new', label: 'Add Product', icon: PlusCircle },
-  { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/admin/categories', label: 'Categories', icon: FolderTree },
-  { to: '/admin/inquiries', label: 'Inquiries', icon: MessageSquareText },
-  { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin/content', label: 'Website Content', icon: FileEdit },
-  { to: '/admin/settings', label: 'Settings', icon: Settings }
+  {
+    to: '/admin/products',
+    label: 'Product Management',
+    icon: Package,
+    matchPaths: ['/admin/products', '/admin/categories']
+  },
+  { to: '/admin/inventory', label: 'Stock Overview', icon: Boxes },
+  { to: '/admin/inquiries', label: 'Inquiry Management', icon: MessageSquareText }
 ];
 
 const AdminSidebar = ({ mobileOpen, onClose }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = async () => {
     await logout();
@@ -38,7 +34,7 @@ const AdminSidebar = ({ mobileOpen, onClose }) => {
   };
 
   const sidebarContent = (
-    <div className="flex h-full w-64 flex-col bg-[#142B3B] text-white">
+    <div className="flex h-full w-64 flex-col bg-[#1F2430] text-white">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
         <BrandLogo companyName="Chembros Pharma" subtitle="Admin Portal" variant="light" size="sm" />
         <button
@@ -54,6 +50,9 @@ const AdminSidebar = ({ mobileOpen, onClose }) => {
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
+          const matchesCustom = item.matchPaths
+            ? item.matchPaths.some((p) => location.pathname.startsWith(p))
+            : false;
           return (
             <NavLink
               key={item.to}
@@ -62,8 +61,8 @@ const AdminSidebar = ({ mobileOpen, onClose }) => {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#315B85] text-white'
+                  isActive || matchesCustom
+                    ? 'bg-[#D7262E] text-white'
                     : 'text-slate-200 hover:bg-white/10 hover:text-white'
                 }`
               }

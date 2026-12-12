@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, Globe, Mail, Menu, Search, X } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.js';
-import { getLocalizedText, getLocalizedValue } from '../../utils/formatters.js';
+import { getLocalizedText, getLocalizedValue, safeHref } from '../../utils/formatters.js';
 import api from '../../services/api.js';
 import BrandLogo from '../common/BrandLogo.jsx';
 
@@ -28,7 +28,8 @@ const PublicHeader = () => {
   const companyName = content?.companyInfo?.name || t('brand.name');
   const subtitle = getLocalizedText(content?.companyInfo?.tagline, currentLang, t('brand.subtitle'));
   const logoUrl = content?.companyInfo?.logo?.url || '';
-  const salesEmail = content?.companyInfo?.salesEmail || content?.companyInfo?.email || 'chembrospharma@gmail.com';
+  const salesEmail =
+    content?.companyInfo?.salesEmail || content?.companyInfo?.email || 'enquiries@chembrospharma.com';
   const banner = content?.banner;
   const services = (content?.services || []).filter((s) => s.isActive !== false);
 
@@ -87,14 +88,14 @@ const PublicHeader = () => {
   };
 
   return (
-    <header className="w-full border-b border-[#E3E8ED] bg-white">
+    <header className="w-full border-b border-[#E4E7EC] bg-white">
       {banner?.isActive && getLocalizedValue(banner.translations, currentLang, 'text') && (
-        <div className="bg-[#4D8985] px-4 py-2 text-center text-xs font-medium text-white">
+        <div className="bg-[#D7262E] px-4 py-2 text-center text-xs font-medium text-white">
           <span>{getLocalizedValue(banner.translations, currentLang, 'text')}</span>
           {getLocalizedValue(banner.translations, currentLang, 'ctaLabel') && (
             <Link
-              to={buildPath(banner.link || '/products')}
-              className="ml-2 underline underline-offset-2 hover:text-[#F5F7F9]"
+              to={buildPath(safeHref(banner.link, { allowRelative: true, fallback: '/products' }))}
+              className="ml-2 underline underline-offset-2 hover:text-[#F4F5F7]"
             >
               {getLocalizedValue(banner.translations, currentLang, 'ctaLabel')}
             </Link>
@@ -127,30 +128,30 @@ const PublicHeader = () => {
                   setShowSuggestions(true);
                 }}
                 placeholder={t('nav.searchPlaceholder')}
-                className="w-full rounded-l border border-r-0 border-[#E3E8ED] bg-[#F5F7F9] px-3.5 py-2 text-sm text-[#303B46] placeholder-[#687583] focus:border-[#315B85] focus:bg-white focus:outline-none"
+                className="w-full rounded-l border border-r-0 border-[#E4E7EC] bg-[#F4F5F7] px-3.5 py-2 text-sm text-[#1F2430] placeholder-[#5B6270] focus:border-[#D7262E] focus:bg-white focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label={t('nav.searchButton')}
-                className="inline-flex shrink-0 items-center justify-center rounded-r border border-[#315B85] bg-[#315B85] px-3.5 py-2 text-white transition-colors hover:bg-[#264869]"
+                className="inline-flex shrink-0 items-center justify-center rounded-r border border-[#D7262E] bg-[#D7262E] px-3.5 py-2 text-white transition-colors hover:bg-[#B81E25]"
               >
                 <Search className="h-4 w-4" />
               </button>
             </form>
             {showSuggestions && quickResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-40 mt-1 rounded border border-[#E3E8ED] bg-white shadow-card">
+              <div className="absolute left-0 right-0 top-full z-40 mt-1 rounded border border-[#E4E7EC] bg-white shadow-card">
                 {quickResults.map((item) => (
                   <Link
                     key={item._id}
                     to={buildPath(`/products/${item.slug}`)}
                     onClick={() => setShowSuggestions(false)}
-                    className="flex items-center justify-between border-b border-[#E3E8ED] px-3.5 py-2.5 text-xs last:border-b-0 hover:bg-[#F5F7F9]"
+                    className="flex items-center justify-between border-b border-[#E4E7EC] px-3.5 py-2.5 text-xs last:border-b-0 hover:bg-[#F4F5F7]"
                   >
                     <div className="min-w-0 pr-3">
-                      <p className="truncate font-semibold text-[#183153]">
+                      <p className="truncate font-semibold text-[#1F2430]">
                         {getLocalizedValue(item.translations, currentLang, 'name')}
                       </p>
-                      <p className="text-[11px] text-[#687583]">
+                      <p className="text-[11px] text-[#5B6270]">
                         {item.sku} {item.casNumber ? `• CAS ${item.casNumber}` : ''}
                       </p>
                     </div>
@@ -168,15 +169,15 @@ const PublicHeader = () => {
                 onClick={() => setLangOpen((prev) => !prev)}
                 aria-label={t('nav.language')}
                 aria-expanded={langOpen}
-                className="inline-flex min-h-[38px] items-center gap-1 sm:gap-1.5 rounded border border-[#E3E8ED] bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#303B46] transition-colors hover:border-[#315B85] hover:text-[#183153]"
+                className="inline-flex min-h-[38px] items-center gap-1 sm:gap-1.5 rounded border border-[#E4E7EC] bg-white px-2.5 sm:px-3 py-2 text-xs font-medium text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E]"
               >
-                <Globe className="h-3.5 w-3.5 shrink-0 text-[#315B85]" />
+                <Globe className="h-3.5 w-3.5 shrink-0 text-[#D7262E]" />
                 <span className="uppercase sm:hidden">{currentLang}</span>
                 <span className="hidden sm:inline">{languageLabels[currentLang] || 'English'}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#687583]" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#5B6270]" />
               </button>
               {langOpen && (
-                <div className="absolute right-0 top-full z-50 mt-1 min-w-[136px] max-w-[calc(100vw-1.5rem)] rounded border border-[#E3E8ED] bg-white py-1 shadow-card">
+                <div className="absolute right-0 top-full z-50 mt-1 min-w-[136px] max-w-[calc(100vw-1.5rem)] rounded border border-[#E4E7EC] bg-white py-1 shadow-card">
                   {enabledLanguages.map((code) => (
                     <button
                       key={code}
@@ -187,12 +188,12 @@ const PublicHeader = () => {
                       }}
                       className={`flex min-h-[38px] w-full items-center justify-between px-3.5 py-2 text-left text-xs ${
                         code === currentLang
-                          ? 'bg-[#F5F7F9] font-semibold text-[#183153]'
-                          : 'text-[#303B46] hover:bg-[#F5F7F9]'
+                          ? 'bg-[#F4F5F7] font-semibold text-[#D7262E]'
+                          : 'text-[#1F2430] hover:bg-[#F4F5F7]'
                       }`}
                     >
                       <span>{languageLabels[code] || code.toUpperCase()}</span>
-                      <span className="text-[10px] uppercase text-[#687583]">{code}</span>
+                      <span className="text-[10px] uppercase text-[#5B6270]">{code}</span>
                     </button>
                   ))}
                 </div>
@@ -208,7 +209,7 @@ const PublicHeader = () => {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={t('nav.menu')}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded border border-[#E3E8ED] text-[#142B3B] transition-colors hover:border-[#315B85] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded border border-[#E4E7EC] text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -216,15 +217,15 @@ const PublicHeader = () => {
         </div>
       </div>
 
-      {/* Primary Navy Navigation Bar (Desktop) */}
-      <nav className="hidden bg-[#142B3B] text-white lg:block" aria-label="Main navigation">
+      {/* Primary Charcoal Navigation Bar (Desktop) */}
+      <nav className="hidden bg-[#1F2430] text-white lg:block" aria-label="Main navigation">
         <div className="container-corporate flex items-center justify-between gap-4">
           <ul className="flex items-center gap-0.5 xl:gap-1">
             <li>
               <Link
                 to={buildPath('/')}
                 className={`block whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 {t('nav.home')}
@@ -234,7 +235,7 @@ const PublicHeader = () => {
               <Link
                 to={buildPath('/about')}
                 className={`block whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/about') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/about') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 {t('nav.about')}
@@ -250,19 +251,19 @@ const PublicHeader = () => {
               <Link
                 to={buildPath('/services')}
                 className={`flex items-center gap-1 whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/services') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/services') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 <span>{t('nav.services')}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0" />
               </Link>
               {servicesOpen && services.length > 0 && (
-                <div className="absolute left-0 top-full z-40 w-64 border border-[#E3E8ED] bg-white py-1.5 text-[#303B46] shadow-card">
+                <div className="absolute left-0 top-full z-40 w-80 border border-[#E4E7EC] bg-white py-1.5 text-[#1F2430] shadow-card">
                   {services.map((srv) => (
                     <Link
                       key={srv.id || srv.slug}
                       to={`${buildPath('/services')}#${srv.slug || srv.id}`}
-                      className="block px-4 py-2 text-xs font-medium hover:bg-[#F5F7F9] hover:text-[#142B3B]"
+                      className="block px-4 py-2 text-xs font-medium hover:bg-[#F4F5F7] hover:text-[#D7262E]"
                     >
                       {getLocalizedValue(srv.translations, currentLang, 'title')}
                     </Link>
@@ -280,17 +281,17 @@ const PublicHeader = () => {
               <Link
                 to={buildPath('/products')}
                 className={`flex items-center gap-1 whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/products') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/products') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 <span>{t('nav.products')}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0" />
               </Link>
               {productsOpen && (
-                <div className="absolute left-0 top-full z-40 w-72 border border-[#E3E8ED] bg-white py-1.5 text-[#303B46] shadow-card">
+                <div className="absolute left-0 top-full z-40 w-72 border border-[#E4E7EC] bg-white py-1.5 text-[#1F2430] shadow-card">
                   <Link
                     to={buildPath('/products')}
-                    className="block border-b border-[#E3E8ED] px-4 py-2 text-xs font-semibold text-[#142B3B] hover:bg-[#F5F7F9]"
+                    className="block border-b border-[#E4E7EC] px-4 py-2 text-xs font-semibold text-[#1F2430] hover:bg-[#F4F5F7] hover:text-[#D7262E]"
                   >
                     {t('nav.allProducts')}
                   </Link>
@@ -298,11 +299,11 @@ const PublicHeader = () => {
                     <Link
                       key={cat._id}
                       to={`${buildPath('/products')}?category=${cat.slug}`}
-                      className="flex items-center justify-between px-4 py-2 text-xs font-medium hover:bg-[#F5F7F9] hover:text-[#142B3B]"
+                      className="flex items-center justify-between px-4 py-2 text-xs font-medium hover:bg-[#F4F5F7] hover:text-[#D7262E]"
                     >
                       <span className="truncate pr-2">{getLocalizedValue(cat.translations, currentLang, 'name')}</span>
                       {typeof cat.productCount === 'number' && (
-                        <span className="text-[11px] text-[#687583]">{cat.productCount}</span>
+                        <span className="text-[11px] text-[#5B6270]">{cat.productCount}</span>
                       )}
                     </Link>
                   ))}
@@ -315,8 +316,8 @@ const PublicHeader = () => {
                 to={buildPath('/research-development')}
                 className={`block whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
                   isActive('/research-development')
-                    ? 'border-b-2 border-[#25A69A] text-white'
-                    : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                    ? 'border-b-2 border-[#D7262E] text-white'
+                    : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 {t('nav.rd')}
@@ -326,7 +327,7 @@ const PublicHeader = () => {
               <Link
                 to={buildPath('/quality')}
                 className={`block whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/quality') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/quality') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 {t('nav.quality')}
@@ -336,7 +337,7 @@ const PublicHeader = () => {
               <Link
                 to={buildPath('/contact')}
                 className={`block whitespace-nowrap px-2.5 xl:px-3.5 py-3 text-[12.5px] xl:text-[13px] font-medium transition-colors ${
-                  isActive('/contact') ? 'border-b-2 border-[#25A69A] text-white' : 'text-[#E5EDF2] hover:text-[#25A69A]'
+                  isActive('/contact') ? 'border-b-2 border-[#D7262E] text-white' : 'text-[#E2E5EB] hover:text-[#FF6B70]'
                 }`}
               >
                 {t('nav.contact')}
@@ -346,9 +347,9 @@ const PublicHeader = () => {
 
           <a
             href={`mailto:${salesEmail}`}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-[#E5EDF2] transition-colors hover:text-[#25A69A]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-[#E2E5EB] transition-colors hover:text-[#FF6B70]"
           >
-            <Mail className="h-3.5 w-3.5 shrink-0 text-[#25A69A]" />
+            <Mail className="h-3.5 w-3.5 shrink-0 text-[#FF6B70]" />
             <span>{salesEmail}</span>
           </a>
         </div>
@@ -356,25 +357,25 @@ const PublicHeader = () => {
 
       {/* Mobile Collapsible Navigation */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#E3E8ED] bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-[#E4E7EC] bg-white px-4 py-4 lg:hidden">
           <form onSubmit={handleSearchSubmit} className="mb-4 flex items-center">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('nav.searchPlaceholder')}
-              className="min-h-[42px] min-w-0 flex-1 rounded-l border border-r-0 border-[#E3E8ED] bg-[#F5F7F9] px-3 py-2 text-sm text-[#303B46] focus:border-[#315B85] focus:bg-white focus:outline-none"
+              className="min-h-[42px] min-w-0 flex-1 rounded-l border border-r-0 border-[#E4E7EC] bg-[#F4F5F7] px-3 py-2 text-sm text-[#1F2430] focus:border-[#D7262E] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               aria-label={t('nav.searchButton')}
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-r border border-[#315B85] bg-[#315B85] px-4 py-2 text-white"
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-r border border-[#D7262E] bg-[#D7262E] px-4 py-2 text-white"
             >
               <Search className="h-4 w-4" />
             </button>
           </form>
 
-          <ul className="space-y-1 text-sm font-medium text-[#142B3B]">
+          <ul className="space-y-1 text-sm font-medium text-[#1F2430]">
             {[
               { path: '/', label: t('nav.home') },
               { path: '/about', label: t('nav.about') },
@@ -389,8 +390,8 @@ const PublicHeader = () => {
                   to={buildPath(item.path)}
                   className={`flex min-h-[44px] items-center rounded px-3 py-2 transition-colors ${
                     isActive(item.path)
-                      ? 'bg-[#F5F7F9] font-semibold text-[#142B3B]'
-                      : 'hover:bg-[#F5F7F9]'
+                      ? 'bg-[#F4F5F7] font-semibold text-[#D7262E]'
+                      : 'hover:bg-[#F4F5F7]'
                   }`}
                 >
                   {item.label}
@@ -399,12 +400,12 @@ const PublicHeader = () => {
             ))}
           </ul>
 
-          <div className="mt-4 space-y-3 border-t border-[#E3E8ED] pt-3">
+          <div className="mt-4 space-y-3 border-t border-[#E4E7EC] pt-3">
             <a
               href={`mailto:${salesEmail}`}
-              className="flex min-h-[40px] items-center gap-2 px-1 text-xs font-medium text-[#315B85]"
+              className="flex min-h-[40px] items-center gap-2 px-1 text-xs font-medium text-[#1F2430]"
             >
-              <Mail className="h-4 w-4 shrink-0 text-[#25A69A]" />
+              <Mail className="h-4 w-4 shrink-0 text-[#D7262E]" />
               <span className="truncate">{salesEmail}</span>
             </a>
             <Link to={buildPath('/request-quote')} className="btn-primary min-h-[44px] w-full justify-center">

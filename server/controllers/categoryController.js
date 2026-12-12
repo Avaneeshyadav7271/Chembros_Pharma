@@ -3,22 +3,36 @@ import Product from '../models/Product.js';
 import AppError from '../utils/AppError.js';
 import { createSlug } from '../utils/slugify.js';
 import { uploadBuffer, deleteStoredAsset } from '../services/storageService.js';
+import { logSecurityEvent } from '../utils/securityLogger.js';
 
 const parseTranslations = (raw) => {
-  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw || {};
-  const enName = parsed.en?.name || parsed.fr?.name || parsed.zh?.name || 'Untitled Category';
+  let parsed = {};
+  if (typeof raw === 'string') {
+    if (raw.length > 20000) {
+      throw new AppError('Translations payload exceeds maximum allowed size.', 400);
+    }
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new AppError('Invalid translations JSON payload.', 400);
+    }
+  } else if (raw && typeof raw === 'object') {
+    parsed = raw;
+  }
+
+  const enName = String(parsed.en?.name || parsed.fr?.name || parsed.zh?.name || 'Untitled Category').trim().slice(0, 140);
   return {
     en: {
-      name: String(parsed.en?.name || enName).trim(),
-      description: String(parsed.en?.description || '').trim()
+      name: String(parsed.en?.name || enName).trim().slice(0, 140),
+      description: String(parsed.en?.description || '').trim().slice(0, 1000)
     },
     fr: {
-      name: String(parsed.fr?.name || enName).trim(),
-      description: String(parsed.fr?.description || parsed.en?.description || '').trim()
+      name: String(parsed.fr?.name || enName).trim().slice(0, 140),
+      description: String(parsed.fr?.description || parsed.en?.description || '').trim().slice(0, 1000)
     },
     zh: {
-      name: String(parsed.zh?.name || enName).trim(),
-      description: String(parsed.zh?.description || parsed.en?.description || '').trim()
+      name: String(parsed.zh?.name || enName).trim().slice(0, 140),
+      description: String(parsed.zh?.description || parsed.en?.description || '').trim().slice(0, 1000)
     }
   };
 };
@@ -84,6 +98,13 @@ export const createCategory = async (req, res, next) => {
       isActive: req.body.isActive === undefined ? true : req.body.isActive === true || req.body.isActive === 'true'
     });
 
+    logSecurityEvent({
+      event: 'admin_category_created',
+      req,
+      adminId: req.admin._id,
+      details: { categoryId: String(category._id), slug: category.slug }
+    });
+
     return res.status(201).json({
       success: true,
       message: 'Category created successfully.',
@@ -105,7 +126,9 @@ export const updateCategory = async (req, res, next) => {
       category.translations = parseTranslations(req.body.translations);
     }
     if (req.body.slug) {
-      category.slug = createSlug(req.body.slug);
+      const nextSlug = createSlug(req.body.slug);
+      if (!nextSlug) return next(new AppError('Category slug cannot be empty.', 400));
+      category.slug = nextSlug;
     }
     if (req.body.displayOrder !== undefined) {
       category.displayOrder = Number(req.body.displayOrder) || 0;
@@ -127,6 +150,13 @@ export const updateCategory = async (req, res, next) => {
 
     await category.save();
     const productCount = await Product.countDocuments({ category: category._id });
+
+    logSecurityEvent({
+      event: 'admin_category_updated',
+      req,
+      adminId: req.admin._id,
+      details: { categoryId: String(category._id), slug: category.slug }
+    });
 
     return res.json({
       success: true,
@@ -159,7 +189,16 @@ export const deleteCategory = async (req, res, next) => {
       await deleteStoredAsset({ publicId: category.image.publicId, url: category.image.url, resourceType: 'image' });
     }
 
+    const deletedId = String(category._id);
     await Category.deleteOne({ _id: category._id });
+
+    logSecurityEvent({
+      event: 'admin_category_deleted',
+      req,
+      adminId: req.admin._id,
+      details: { categoryId: deletedId }
+    });
+
     return res.json({
       success: true,
       message: 'Category deleted successfully.'
@@ -181,8 +220,13 @@ export const assignProductsToCategory = async (req, res, next) => {
       return next(new AppError('Provide at least one product ID to assign.', 400));
     }
 
+    const validIds = productIds.filter((pid) => typeof pid === 'string' && /^[0-9a-fA-F]{24}$/.test(pid));
+    if (validIds.length !== productIds.length) {
+      return next(new AppError('One or more product identifiers are invalid.', 400));
+    }
+
     const result = await Product.updateMany(
-      { _id: { $in: productIds } },
+      { _id: { $in: validIds } },
       { $set: { category: category._id, updatedBy: req.admin._id } }
     );
 

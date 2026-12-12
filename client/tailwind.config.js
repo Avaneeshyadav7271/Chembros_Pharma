@@ -1,36 +1,41 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        navy: '#183153',
-        blue: {
-          corporate: '#315B85',
-          hover: '#264869'
+        charcoal: {
+          DEFAULT: '#1F2430',
+          dark: '#181C26',
+          elevated: '#272D3B'
+        },
+        crimson: {
+          DEFAULT: '#D7262E',
+          hover: '#B81E25',
+          light: '#FF6B70'
         },
         surface: {
           white: '#FFFFFF',
-          grey: '#F5F7F9'
+          grey: '#F4F5F7'
         },
         border: {
-          subtle: '#E3E8ED'
+          subtle: '#E4E7EC'
         },
         ink: {
-          primary: '#303B46',
-          secondary: '#687583'
+          primary: '#1F2430',
+          secondary: '#5B6270'
         },
-        teal: {
-          accent: '#4D8985'
+        dye: {
+          pink: '#E2477A'
         }
       },
       fontFamily: {
-        sans: ['Inter', 'Manrope', 'Arial', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'Arial', 'sans-serif']
+        sans: ['Inter', 'Arial', 'sans-serif'],
+        display: ['Sora', 'Inter', 'Arial', 'sans-serif']
       },
       boxShadow: {
-        subtle: '0 1px 3px rgba(24, 49, 83, 0.06)',
-        card: '0 2px 6px rgba(24, 49, 83, 0.07)'
+        subtle: '0 1px 2px 0 rgba(31, 36, 48, 0.04)',
+        card: '0 4px 14px -2px rgba(31, 36, 48, 0.08)'
       }
     }
   },

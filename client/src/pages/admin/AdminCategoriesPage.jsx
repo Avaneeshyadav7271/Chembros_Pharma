@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Edit, FolderPlus, Layers, Trash2, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Edit, FolderPlus, Layers, Trash2, Upload } from 'lucide-react';
 import api from '../../services/api.js';
 import { useSite } from '../../context/SiteContext.jsx';
 import { resolveAssetUrl } from '../../utils/formatters.js';
@@ -157,9 +158,15 @@ const AdminCategoriesPage = () => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#687583]">
-          Manage multilingual product categories, imagery, display order, and product assignments.
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/admin/products" className="btn-outline text-xs">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Products</span>
+          </Link>
+          <p className="text-sm text-[#5B6270]">
+            Manage multilingual product categories, imagery, display order, and product assignments.
+          </p>
+        </div>
         <button type="button" onClick={openCreateModal} className="btn-primary">
           <FolderPlus className="h-4 w-4" />
           <span>Add Category</span>
@@ -167,7 +174,7 @@ const AdminCategoriesPage = () => {
       </div>
 
       {feedback && (
-        <div className="rounded border border-[#4D8985]/40 bg-[#4D8985]/10 px-4 py-2.5 text-xs font-medium text-[#183153]">
+        <div className="rounded border border-[#D7262E]/40 bg-[#D7262E]/10 px-4 py-2.5 text-xs font-medium text-[#1F2430]">
           {feedback}
         </div>
       )}
@@ -179,7 +186,7 @@ const AdminCategoriesPage = () => {
           {categories.map((cat) => (
             <div key={cat._id} className="card-corporate flex flex-col overflow-hidden">
               {cat.image?.url && (
-                <div className="h-36 border-b border-[#E3E8ED] bg-[#F5F7F9]">
+                <div className="h-36 border-b border-[#E4E7EC] bg-[#F4F5F7]">
                   <img
                     src={resolveAssetUrl(cat.image.url)}
                     alt={cat.translations?.en?.name}
@@ -190,17 +197,17 @@ const AdminCategoriesPage = () => {
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-bold text-[#183153]">{cat.translations?.en?.name}</h3>
-                    <p className="text-[11px] text-[#687583]">Slug: {cat.slug}</p>
+                    <h3 className="text-base font-bold text-[#1F2430]">{cat.translations?.en?.name}</h3>
+                    <p className="text-[11px] text-[#5B6270]">Slug: {cat.slug}</p>
                   </div>
-                  <span className="rounded bg-[#F5F7F9] px-2 py-0.5 text-xs font-semibold text-[#315B85]">
+                  <span className="rounded bg-[#F4F5F7] px-2 py-0.5 text-xs font-semibold text-[#D7262E]">
                     {cat.productCount ?? 0} products
                   </span>
                 </div>
-                <p className="mt-2.5 flex-1 text-xs leading-relaxed text-[#687583]">
+                <p className="mt-2.5 flex-1 text-xs leading-relaxed text-[#5B6270]">
                   {cat.translations?.en?.description || 'No description provided.'}
                 </p>
-                <div className="mt-3 border-t border-[#E3E8ED] pt-3 text-[11px] text-[#687583]">
+                <div className="mt-3 border-t border-[#E4E7EC] pt-3 text-[11px] text-[#5B6270]">
                   <p>FR: {cat.translations?.fr?.name}</p>
                   <p>ZH: {cat.translations?.zh?.name}</p>
                 </div>
@@ -220,7 +227,7 @@ const AdminCategoriesPage = () => {
                   <button
                     type="button"
                     onClick={() => handleDelete(cat)}
-                    className="ml-auto rounded border border-[#E3E8ED] p-1.5 text-red-600 hover:bg-red-50"
+                    className="ml-auto rounded border border-[#E4E7EC] p-1.5 text-red-600 hover:bg-red-50"
                     title="Delete category"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -243,7 +250,7 @@ const AdminCategoriesPage = () => {
             <div className="rounded border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">{formError}</div>
           )}
 
-          <div className="flex border-b border-[#E3E8ED]">
+          <div className="flex border-b border-[#E4E7EC]">
             {['en', 'fr', 'zh'].map((code) => (
               <button
                 key={code}
@@ -251,8 +258,8 @@ const AdminCategoriesPage = () => {
                 onClick={() => setLangTab(code)}
                 className={`px-4 py-2 text-xs font-semibold uppercase ${
                   langTab === code
-                    ? 'border-b-2 border-[#183153] text-[#183153]'
-                    : 'text-[#687583] hover:text-[#183153]'
+                    ? 'border-b-2 border-[#1F2430] text-[#1F2430]'
+                    : 'text-[#5B6270] hover:text-[#1F2430]'
                 }`}
               >
                 {code}
@@ -261,7 +268,7 @@ const AdminCategoriesPage = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#183153]">
+            <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
               Category Name ({langTab.toUpperCase()}) {langTab === 'en' ? '*' : ''}
             </label>
             <input
@@ -282,7 +289,7 @@ const AdminCategoriesPage = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#183153]">
+            <label className="mb-1 block text-xs font-semibold text-[#1F2430]">
               Description ({langTab.toUpperCase()})
             </label>
             <textarea
@@ -303,7 +310,7 @@ const AdminCategoriesPage = () => {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">URL Slug</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">URL Slug</label>
               <input
                 type="text"
                 value={form.slug}
@@ -313,7 +320,7 @@ const AdminCategoriesPage = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#183153]">Display Order</label>
+              <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Display Order</label>
               <input
                 type="number"
                 value={form.displayOrder}
@@ -324,20 +331,20 @@ const AdminCategoriesPage = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#183153]">Category Image</label>
+            <label className="mb-1 block text-xs font-semibold text-[#1F2430]">Category Image</label>
             <label className="btn-outline cursor-pointer text-xs">
               <Upload className="h-3.5 w-3.5" />
               <span>{imageFile ? imageFile.name : 'Upload Image'}</span>
               <input
                 type="file"
-                accept=".jpg,.jpeg,.png,.webp,.svg"
+                accept=".jpg,.jpeg,.png,.webp"
                 className="hidden"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
               />
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#303B46]">
+          <label className="flex items-center gap-2 text-xs text-[#1F2430]">
             <input
               type="checkbox"
               checked={form.isActive}
@@ -369,7 +376,7 @@ const AdminCategoriesPage = () => {
             return (
               <label
                 key={p._id}
-                className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded border border-[#E3E8ED] px-3 py-2 text-xs hover:bg-[#F5F7F9]"
+                className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded border border-[#E4E7EC] px-3 py-2 text-xs hover:bg-[#F4F5F7]"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <input
@@ -381,10 +388,10 @@ const AdminCategoriesPage = () => {
                       )
                     }
                   />
-                  <span className="shrink-0 font-semibold text-[#183153]">{p.sku}</span>
-                  <span className="truncate text-[#303B46]">{p.translations?.en?.name}</span>
+                  <span className="shrink-0 font-semibold text-[#1F2430]">{p.sku}</span>
+                  <span className="truncate text-[#1F2430]">{p.translations?.en?.name}</span>
                 </span>
-                <span className="shrink-0 text-[11px] text-[#687583]">{p.category?.translations?.en?.name}</span>
+                <span className="shrink-0 text-[11px] text-[#5B6270]">{p.category?.translations?.en?.name}</span>
               </label>
             );
           })}

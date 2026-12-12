@@ -7,8 +7,8 @@ const Pagination = ({ page, pages, onPageChange }) => {
   if (!pages || pages <= 1) return null;
 
   return (
-    <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#E3E8ED] pt-5 sm:flex-row">
-      <span className="text-xs font-medium text-[#687583]">
+    <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#E4E7EC] pt-5 sm:flex-row">
+      <span className="text-xs font-medium text-[#5B6270]">
         {t('common.pageOf', { page, pages })}
       </span>
       <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
@@ -16,7 +16,7 @@ const Pagination = ({ page, pages, onPageChange }) => {
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#E3E8ED] bg-white px-3 py-1.5 text-xs font-medium text-[#183153] transition-colors hover:border-[#315B85] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           {t('common.previous')}
@@ -27,14 +27,14 @@ const Pagination = ({ page, pages, onPageChange }) => {
             const showEllipsis = idx > 0 && p - arr[idx - 1] > 1;
             return (
               <React.Fragment key={p}>
-                {showEllipsis && <span className="px-1 text-xs text-[#687583]">...</span>}
+                {showEllipsis && <span className="px-1 text-xs text-[#5B6270]">...</span>}
                 <button
                   type="button"
                   onClick={() => onPageChange(p)}
                   className={`min-h-[36px] min-w-[36px] rounded border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     p === page
-                      ? 'border-[#183153] bg-[#183153] text-white'
-                      : 'border-[#E3E8ED] bg-white text-[#303B46] hover:border-[#315B85]'
+                      ? 'border-[#D7262E] bg-[#D7262E] text-white'
+                      : 'border-[#E4E7EC] bg-white text-[#1F2430] hover:border-[#D7262E] hover:text-[#D7262E]'
                   }`}
                 >
                   {p}
@@ -46,7 +46,7 @@ const Pagination = ({ page, pages, onPageChange }) => {
           type="button"
           disabled={page >= pages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#E3E8ED] bg-white px-3 py-1.5 text-xs font-medium text-[#183153] transition-colors hover:border-[#315B85] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t('common.next')}
           <ChevronRight className="h-3.5 w-3.5" />

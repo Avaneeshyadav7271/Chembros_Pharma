@@ -2,18 +2,20 @@ import express from 'express';
 import {
   getAdminInquiries,
   getAdminInquiryById,
-  updateInquiry,
+  downloadInquiryAttachment,
   deleteInquiry
 } from '../controllers/inquiryController.js';
 import { protectAdmin, requireRole } from '../middleware/authMiddleware.js';
+import { validateObjectId } from '../middleware/securityMiddleware.js';
 
 const router = express.Router();
 
 router.use(protectAdmin);
+router.use(requireRole('super_admin', 'admin'));
 
 router.get('/', getAdminInquiries);
-router.get('/:id', getAdminInquiryById);
-router.patch('/:id', requireRole('super_admin', 'admin', 'editor'), updateInquiry);
-router.delete('/:id', requireRole('super_admin', 'admin'), deleteInquiry);
+router.get('/:id', validateObjectId('id'), getAdminInquiryById);
+router.get('/:id/attachment', validateObjectId('id'), downloadInquiryAttachment);
+router.delete('/:id', validateObjectId('id'), deleteInquiry);
 
 export default router;

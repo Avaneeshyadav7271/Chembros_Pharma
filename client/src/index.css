@@ -4,8 +4,8 @@
 
 @layer base {
   html {
-    font-family: 'Inter', 'Manrope', Arial, sans-serif;
-    color: #303B46;
+    font-family: 'Inter', Arial, sans-serif;
+    color: #1F2430;
     background-color: #FFFFFF;
     scroll-behavior: smooth;
     overflow-x: clip;
@@ -13,11 +13,13 @@
 
   body {
     overflow-x: clip;
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Manrope', 'Inter', Arial, sans-serif;
-    color: #183153;
+    font-family: 'Sora', 'Inter', Arial, sans-serif;
+    color: #1F2430;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -27,27 +29,27 @@
   }
 
   .btn-primary {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#315B85] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#264869] focus:outline-none focus:ring-2 focus:ring-[#315B85]/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#D7262E] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#B81E25] focus:outline-none focus:ring-2 focus:ring-[#D7262E]/35 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-navy {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#183153] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#122641] focus:outline-none focus:ring-2 focus:ring-[#183153]/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded bg-[#1F2430] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#141821] focus:outline-none focus:ring-2 focus:ring-[#1F2430]/35 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-outline {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded border border-[#E3E8ED] bg-white px-5 py-2.5 text-sm font-medium text-[#183153] transition-colors hover:border-[#315B85] hover:text-[#315B85] focus:outline-none focus:ring-2 focus:ring-[#315B85]/20 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded border border-[#E4E7EC] bg-white px-5 py-2.5 text-sm font-medium text-[#1F2430] transition-colors hover:border-[#D7262E] hover:text-[#D7262E] focus:outline-none focus:ring-2 focus:ring-[#D7262E]/20 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .input-corporate {
-    @apply w-full rounded border border-[#E3E8ED] bg-white px-3.5 py-2.5 text-sm text-[#303B46] placeholder-[#687583] transition-colors focus:border-[#315B85] focus:outline-none focus:ring-1 focus:ring-[#315B85];
+    @apply w-full rounded border border-[#E4E7EC] bg-white px-3.5 py-2.5 text-sm text-[#1F2430] placeholder-[#5B6270] transition-colors focus:border-[#D7262E] focus:outline-none focus:ring-1 focus:ring-[#D7262E];
   }
 
   .card-corporate {
-    @apply rounded border border-[#E3E8ED] bg-white shadow-subtle;
+    @apply rounded border border-[#E4E7EC] bg-white shadow-subtle;
   }
 
   .section-heading-bar {
-    @apply border-b border-[#E3E8ED] pb-3 relative;
+    @apply border-b border-[#E4E7EC] pb-3 relative;
   }
 
   .section-heading-bar::after {
@@ -57,6 +59,6 @@
     bottom: -1px;
     width: 56px;
     height: 2px;
-    background-color: #4D8985;
+    background-color: #D7262E;
   }
 }

@@ -2,47 +2,54 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import 'dotenv/config';
+import { validateEnv } from '../config/env.js';
 import { createApp } from '../app.js';
 import Admin from '../models/Admin.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
-import InventoryLog from '../models/InventoryLog.js';
 import Inquiry from '../models/Inquiry.js';
-import Visitor from '../models/Visitor.js';
-import PageView from '../models/PageView.js';
 import WebsiteContent from '../models/WebsiteContent.js';
-import Notification from '../models/Notification.js';
 import { getDefaultWebsiteContent } from '../services/defaultContentService.js';
 
 const TEST_URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/chembros_pharma_test';
 
 let server;
 let baseUrl;
-let adminToken;
+let adminCookie = '';
+let csrfToken = '';
 let createdCategoryId;
 let createdProductId;
 let createdInquiryId;
 
+const extractCookies = (res) => {
+  const raw = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+  return raw.map((c) => c.split(';')[0]).join('; ');
+};
+
 test.before(async () => {
   process.env.NODE_ENV = 'test';
-  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-key';
-  await mongoose.connect(TEST_URI);
+  process.env.TEST_MONGODB_URI = TEST_URI;
+  process.env.JWT_SECRET = process.env.JWT_SECRET?.length >= 32
+    ? process.env.JWT_SECRET
+    : 'test-suite-random-jwt-secret-key-min-32-chars!';
+  process.env.PUBLIC_SITE_URL = 'https://chembrospharma.com';
+  process.env.CLIENT_URL = 'http://localhost:5173';
+  process.env.LOW_STOCK_THRESHOLD = '5';
+  validateEnv({ forceReload: true });
+
+  await mongoose.connect(TEST_URI, { serverSelectionTimeoutMS: 5000 });
 
   await Promise.all([
     Admin.deleteMany({}),
     Category.deleteMany({}),
     Product.deleteMany({}),
-    InventoryLog.deleteMany({}),
     Inquiry.deleteMany({}),
-    Visitor.deleteMany({}),
-    PageView.deleteMany({}),
-    WebsiteContent.deleteMany({}),
-    Notification.deleteMany({})
+    WebsiteContent.deleteMany({})
   ]);
 
   await Admin.create({
     name: 'Test Admin',
-    email: 'testadmin@chembros.example',
+    email: 'testadmin@chembrospharma.example',
     password: 'StrongPassword123!',
     role: 'super_admin'
   });
@@ -60,18 +67,16 @@ test.before(async () => {
 });
 
 test.after(async () => {
-  await Promise.all([
-    Admin.deleteMany({}),
-    Category.deleteMany({}),
-    Product.deleteMany({}),
-    InventoryLog.deleteMany({}),
-    Inquiry.deleteMany({}),
-    Visitor.deleteMany({}),
-    PageView.deleteMany({}),
-    WebsiteContent.deleteMany({}),
-    Notification.deleteMany({})
-  ]);
-  await mongoose.connection.close();
+  if (mongoose.connection.readyState === 1) {
+    await Promise.all([
+      Admin.deleteMany({}),
+      Category.deleteMany({}),
+      Product.deleteMany({}),
+      Inquiry.deleteMany({}),
+      WebsiteContent.deleteMany({})
+    ]);
+    await mongoose.connection.close();
+  }
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
@@ -85,50 +90,75 @@ test('GET /api/health returns service status', async () => {
   assert.equal(data.status, 'ok');
 });
 
-test('GET /api/content initializes and returns public site content', async () => {
+test('GET /api/content exposes accurate DPDP privacy policy and omits notifications', async () => {
   const res = await fetch(`${baseUrl}/api/content`);
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.success, true);
-  assert.equal(data.content.hero.translations.en.headline, 'Advancing Pharmaceutical Research Through Precision Chemistry');
   assert.equal(data.content.settings.notifications, undefined);
+  assert.match(data.content.legal.privacyPolicy.en, /Digital Personal Data Protection Act, 2023/);
+  assert.match(data.content.legal.privacyPolicy.en, /MongoDB Atlas/);
+  assert.match(data.content.legal.privacyPolicy.en, /enquiries@chembrospharma\.com/);
+  assert.match(data.content.legal.terms.en, /research, analytical, and development use only/i);
 });
 
-test('Admin authentication guards protected endpoints and issues valid JWT', async () => {
-  const unauthRes = await fetch(`${baseUrl}/api/admin/products`);
-  assert.equal(unauthRes.status, 401);
+test('Admin authentication uses HttpOnly cookie + CSRF protection and guards protected endpoints', async () => {
+  const unauthProd = await fetch(`${baseUrl}/api/admin/products`);
+  assert.equal(unauthProd.status, 401);
+
+  const unauthStats = await fetch(`${baseUrl}/api/inventory/stats`);
+  assert.equal(unauthStats.status, 401);
+
+  const unauthInq = await fetch(`${baseUrl}/api/inquiries`);
+  assert.equal(unauthInq.status, 401);
 
   const badLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'testadmin@chembros.example', password: 'WrongPassword' })
+    body: JSON.stringify({ email: 'testadmin@chembrospharma.example', password: 'WrongPassword1!' })
   });
   assert.equal(badLoginRes.status, 401);
 
   const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'testadmin@chembros.example', password: 'StrongPassword123!' })
+    body: JSON.stringify({ email: 'testadmin@chembrospharma.example', password: 'StrongPassword123!' })
   });
   assert.equal(loginRes.status, 200);
   const loginData = await loginRes.json();
-  assert.ok(loginData.token);
-  adminToken = loginData.token;
+  assert.equal(loginData.token, undefined);
+  assert.ok(loginData.csrfToken);
+  csrfToken = loginData.csrfToken;
+  adminCookie = extractCookies(loginRes);
+  assert.match(adminCookie, /chembros_admin_jwt=/);
 
   const meRes = await fetch(`${baseUrl}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${adminToken}` }
+    headers: { Cookie: adminCookie }
   });
   assert.equal(meRes.status, 200);
   const meData = await meRes.json();
-  assert.equal(meData.admin.email, 'testadmin@chembros.example');
+  assert.equal(meData.admin.email, 'testadmin@chembrospharma.example');
 });
 
-test('Admin can create multilingual category and product, and public catalog reflects active product', async () => {
+test('CSRF protection rejects state-changing admin requests without X-CSRF-Token', async () => {
+  const res = await fetch(`${baseUrl}/api/products`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: adminCookie
+    },
+    body: JSON.stringify({ sku: 'NO-CSRF' })
+  });
+  assert.equal(res.status, 403);
+});
+
+test('Product CRUD and stock classification work end-to-end without tracking or SVG XSS', async () => {
   const catRes = await fetch(`${baseUrl}/api/admin/categories`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${adminToken}`
+      Cookie: adminCookie,
+      'X-CSRF-Token': csrfToken
     },
     body: JSON.stringify({
       slug: 'impurity-standards',
@@ -140,9 +170,23 @@ test('Admin can create multilingual category and product, and public catalog ref
     })
   });
   assert.equal(catRes.status, 201);
-  const catData = await catRes.json();
-  createdCategoryId = catData.category._id;
+  createdCategoryId = (await catRes.json()).category._id;
 
+  // Reject SVG upload
+  const svgForm = new FormData();
+  svgForm.append('sku', 'CB-SVG-BLOCK');
+  svgForm.append('category', createdCategoryId);
+  svgForm.append('translations', JSON.stringify({ en: { name: 'SVG Block Test' } }));
+  svgForm.append('images', new File(['<svg><script>alert(1)</script></svg>'], 'xss.svg', { type: 'image/svg+xml' }));
+
+  const svgRes = await fetch(`${baseUrl}/api/products`, {
+    method: 'POST',
+    headers: { Cookie: adminCookie, 'X-CSRF-Token': csrfToken },
+    body: svgForm
+  });
+  assert.equal(svgRes.status, 400);
+
+  // Create real product
   const form = new FormData();
   form.append('sku', 'CB-TEST-001');
   form.append('category', createdCategoryId);
@@ -152,6 +196,8 @@ test('Admin can create multilingual category and product, and public catalog ref
   form.append('purity', '>= 98.5%');
   form.append('quantity', '12');
   form.append('minStockLevel', '5');
+  form.append('price', '350');
+  form.append('showPrice', 'true');
   form.append('status', 'active');
   form.append(
     'translations',
@@ -162,9 +208,9 @@ test('Admin can create multilingual category and product, and public catalog ref
     })
   );
 
-  const prodRes = await fetch(`${baseUrl}/api/admin/products`, {
+  const prodRes = await fetch(`${baseUrl}/api/products`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${adminToken}` },
+    headers: { Cookie: adminCookie, 'X-CSRF-Token': csrfToken },
     body: form
   });
   assert.equal(prodRes.status, 201);
@@ -172,191 +218,131 @@ test('Admin can create multilingual category and product, and public catalog ref
   createdProductId = prodData.product._id;
   assert.equal(prodData.product.stockStatus, 'in_stock');
 
-  const publicRes = await fetch(`${baseUrl}/api/products?search=CB-TEST-001`);
-  assert.equal(publicRes.status, 200);
-  const publicData = await publicRes.json();
-  assert.equal(publicData.products.length, 1);
-  assert.equal(publicData.products[0].translations.fr.name, 'Lactone Atorvastatine');
+  // Update quantity via PUT /api/products/:id to low_stock (<= 5)
+  const lowUpdate = await fetch(`${baseUrl}/api/products/${createdProductId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: adminCookie,
+      'X-CSRF-Token': csrfToken
+    },
+    body: JSON.stringify({ quantity: 4 })
+  });
+  assert.equal(lowUpdate.status, 200);
+  assert.equal((await lowUpdate.json()).product.stockStatus, 'low_stock');
 
-  const slugRes = await fetch(`${baseUrl}/api/products/slug/${prodData.product.slug}`);
-  assert.equal(slugRes.status, 200);
+  // Check read-only /api/inventory/stats
+  const statsRes = await fetch(`${baseUrl}/api/inventory/stats`, {
+    headers: { Cookie: adminCookie }
+  });
+  assert.equal(statsRes.status, 200);
+  const statsData = await statsRes.json();
+  assert.equal(statsData.stats.totalProducts, 1);
+  assert.equal(statsData.stats.lowStockProducts, 1);
+  assert.equal(statsData.stats.availableStockQuantity, 4);
 });
 
-test('Inventory adjustments update stockStatus automatically and log history & alerts', async () => {
-  const lowRes = await fetch(`${baseUrl}/api/admin/inventory/${createdProductId}`, {
+test('Removed tracking, inventory-adjustment, notification, and inquiry-edit routes return 404', async () => {
+  const analyticsRes = await fetch(`${baseUrl}/api/analytics/track`, { method: 'POST' });
+  assert.equal(analyticsRes.status, 404);
+
+  const invLogsRes = await fetch(`${baseUrl}/api/admin/inventory/logs`, {
+    headers: { Cookie: adminCookie }
+  });
+  assert.equal(invLogsRes.status, 404);
+
+  const invPatchRes = await fetch(`${baseUrl}/api/admin/inventory/${createdProductId}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${adminToken}`
-    },
-    body: JSON.stringify({
-      actionType: 'decrease',
-      amount: 8,
-      reason: 'Sample shipment'
-    })
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie, 'X-CSRF-Token': csrfToken },
+    body: JSON.stringify({ quantity: 100 })
   });
-  assert.equal(lowRes.status, 200);
-  const lowData = await lowRes.json();
-  assert.equal(lowData.product.quantity, 4);
-  assert.equal(lowData.product.stockStatus, 'low_stock');
+  assert.equal(invPatchRes.status, 404);
 
-  const outRes = await fetch(`${baseUrl}/api/admin/inventory/${createdProductId}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${adminToken}`
-    },
-    body: JSON.stringify({
-      actionType: 'set',
-      amount: 0,
-      reason: 'Stock depleted'
-    })
+  const notifRes = await fetch(`${baseUrl}/api/admin/notifications`, {
+    headers: { Cookie: adminCookie }
   });
-  assert.equal(outRes.status, 200);
-  const outData = await outRes.json();
-  assert.equal(outData.product.stockStatus, 'out_of_stock');
-
-  const logsRes = await fetch(`${baseUrl}/api/admin/inventory/logs?productId=${createdProductId}`, {
-    headers: { Authorization: `Bearer ${adminToken}` }
-  });
-  assert.equal(logsRes.status, 200);
-  const logsData = await logsRes.json();
-  assert.equal(logsData.logs.length, 3);
+  assert.equal(notifRes.status, 404);
 });
 
-test('Privacy-conscious visitor analytics filters bots, deduplicates refreshes, and counts accurately', async () => {
-  const botRes = await fetch(`${baseUrl}/api/analytics/track`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'
-    },
-    body: JSON.stringify({ visitorToken: 'bot-1', sessionId: 's-1', path: '/', language: 'en' })
-  });
-  const botJson = await botRes.json();
-  assert.equal(botJson.tracked, false);
-
-  const visit1 = await fetch(`${baseUrl}/api/analytics/track`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-    },
-    body: JSON.stringify({
-      visitorToken: 'visitor-abc',
-      sessionId: 'session-1',
-      path: '/products/atorvastatin-lactone-standard',
-      productId: createdProductId,
-      language: 'en'
-    })
-  });
-  assert.equal((await visit1.json()).tracked, true);
-
-  // Refresh same page in short window -> deduplicated
-  const refresh = await fetch(`${baseUrl}/api/analytics/track`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-    },
-    body: JSON.stringify({
-      visitorToken: 'visitor-abc',
-      sessionId: 'session-1',
-      path: '/products/atorvastatin-lactone-standard',
-      productId: createdProductId,
-      language: 'en'
-    })
-  });
-  assert.equal((await refresh.json()).reason, 'deduplicated');
-
-  // Second page in same session
-  const visit2 = await fetch(`${baseUrl}/api/analytics/track`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'
-    },
-    body: JSON.stringify({
-      visitorToken: 'visitor-abc',
-      sessionId: 'session-1',
-      path: '/services',
-      language: 'fr'
-    })
-  });
-  assert.equal((await visit2.json()).tracked, true);
-
-  const overviewRes = await fetch(`${baseUrl}/api/admin/analytics/overview?range=today`, {
-    headers: { Authorization: `Bearer ${adminToken}` }
-  });
-  const overview = await overviewRes.json();
-  assert.equal(overview.stats.uniqueVisitors, 1);
-  assert.equal(overview.stats.totalVisitors, 1);
-  assert.equal(overview.stats.totalPageViews, 2);
-});
-
-test('Public inquiries save to MongoDB and admin can manage inquiry status and notes', async () => {
-  const invalidRes = await fetch(`${baseUrl}/api/inquiries`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fullName: 'Dr. Jane', email: 'not-an-email' })
-  });
-  assert.equal(invalidRes.status, 400);
+test('Inquiries store privately, require auth for view/attachment/delete, and disallow editing', async () => {
+  const pdfHeader = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
+  const form = new FormData();
+  form.append('type', 'quote');
+  form.append('fullName', 'Dr. Elena Vance');
+  form.append('companyName', 'Nordic Pharma R&D');
+  form.append('email', 'elena@nordicpharma.example');
+  form.append('product', createdProductId);
+  form.append('requiredQuantity', '50 mg');
+  form.append('projectRequirements', 'Need CoA package');
+  form.append('attachment', new File([pdfHeader], 'spec.pdf', { type: 'application/pdf' }));
 
   const submitRes = await fetch(`${baseUrl}/api/inquiries`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      type: 'quote',
-      fullName: 'Dr. Elena Vance',
-      companyName: 'Nordic Pharma R&D',
-      email: 'elena@nordicpharma.example',
-      phone: '+45 33 11 22 33',
-      product: createdProductId,
-      requiredQuantity: '50 mg',
-      projectRequirements: 'Need CoA and 1H-NMR package',
-      language: 'en'
-    })
+    body: form
   });
   assert.equal(submitRes.status, 201);
-  const submitData = await submitRes.json();
-  createdInquiryId = submitData.inquiry.id;
+  createdInquiryId = (await submitRes.json()).inquiry.id;
 
-  const updateRes = await fetch(`${baseUrl}/api/admin/inquiries/${createdInquiryId}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${adminToken}`
-    },
-    body: JSON.stringify({
-      status: 'in_progress',
-      internalNote: 'Feasibility verified by synthesis lead.'
-    })
+  const listRes = await fetch(`${baseUrl}/api/inquiries`, {
+    headers: { Cookie: adminCookie }
   });
-  assert.equal(updateRes.status, 200);
-  const updateData = await updateRes.json();
-  assert.equal(updateData.inquiry.status, 'in_progress');
-  assert.equal(updateData.inquiry.internalNotes.length, 1);
+  assert.equal(listRes.status, 200);
+  const listData = await listRes.json();
+  assert.equal(listData.inquiries.length, 1);
+
+  // Attachment cannot be fetched without auth
+  const unauthAtt = await fetch(`${baseUrl}/api/inquiries/${createdInquiryId}/attachment`);
+  assert.equal(unauthAtt.status, 401);
+
+  // Attachment succeeds with admin auth
+  const authAtt = await fetch(`${baseUrl}/api/inquiries/${createdInquiryId}/attachment`, {
+    headers: { Cookie: adminCookie }
+  });
+  assert.equal(authAtt.status, 200);
+
+  // Inquiry editing is disallowed
+  const patchInq = await fetch(`${baseUrl}/api/admin/inquiries/${createdInquiryId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie, 'X-CSRF-Token': csrfToken },
+    body: JSON.stringify({ status: 'completed' })
+  });
+  assert.equal(patchInq.status, 404);
+
+  const delInq = await fetch(`${baseUrl}/api/inquiries/${createdInquiryId}`, {
+    method: 'DELETE',
+    headers: { Cookie: adminCookie, 'X-CSRF-Token': csrfToken }
+  });
+  assert.equal(delInq.status, 200);
 });
 
-test('Sitemap XML exposes multilingual URLs with hreflang alternates', async () => {
-  const res = await fetch(`${baseUrl}/sitemap.xml`);
-  assert.equal(res.status, 200);
-  const xml = await res.text();
+test('Sitemap XML and robots.txt expose only public routes and exclude admin/API paths', async () => {
+  const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+  assert.equal(robotsRes.status, 200);
+  const robotsTxt = await robotsRes.text();
+  assert.match(robotsTxt, /Disallow: \/admin/);
+  assert.match(robotsTxt, /Disallow: \/api/);
+  assert.match(robotsTxt, /Sitemap: https:\/\/chembrospharma\.com\/sitemap\.xml/);
+
+  const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.equal(sitemapRes.status, 200);
+  const xml = await sitemapRes.text();
+  assert.match(xml, /https:\/\/chembrospharma\.com\/products\/atorvastatin-lactone-standard/);
   assert.match(xml, /hreflang="en"/);
   assert.match(xml, /hreflang="fr"/);
   assert.match(xml, /hreflang="zh"/);
-  assert.match(xml, /atorvastatin-lactone-standard/);
+  assert.doesNotMatch(xml, /\/admin/);
+  assert.doesNotMatch(xml, /\/api\//);
 });
 
-test('Admin logout invalidates active JWT session via tokenVersion', async () => {
+test('Admin logout invalidates active session via tokenVersion and clears cookie', async () => {
   const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${adminToken}` }
+    headers: { Cookie: adminCookie, 'X-CSRF-Token': csrfToken }
   });
   assert.equal(logoutRes.status, 200);
 
   const staleRes = await fetch(`${baseUrl}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${adminToken}` }
+    headers: { Cookie: adminCookie }
   });
   assert.equal(staleRes.status, 401);
 });

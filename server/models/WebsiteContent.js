@@ -9,28 +9,29 @@ const websiteContentSchema = new mongoose.Schema(
       default: 'primary'
     },
     companyInfo: {
-      name: { type: String, default: 'Chembros Lifesciences' },
+      name: { type: String, default: 'Chembros Pharma' },
       tagline: {
-        en: { type: String, default: 'Pharmaceutical Research & Custom Chemical Synthesis' },
-        fr: { type: String, default: 'Recherche Pharmaceutique et Synthèse Chimique sur Mesure' },
-        zh: { type: String, default: '药物研发与定制化学合成' }
+        en: { type: String, default: 'Precision Chemistry. Reliable Partnerships. Innovative Solutions.' },
+        fr: { type: String, default: 'Chimie de Précision. Partenariats Fiables. Solutions Innovantes.' },
+        zh: { type: String, default: '精密化学 · 可靠伙伴 · 创新方案' }
       },
       logo: {
         url: { type: String, default: '' },
         publicId: { type: String, default: '' }
       },
-      email: { type: String, default: 'info@chembroslifesciences.com' },
-      salesEmail: { type: String, default: 'sales@chembroslifesciences.com' },
-      phone: { type: String, default: '+1 (617) 555-0194' },
+      email: { type: String, default: 'enquiries@chembrospharma.com' },
+      salesEmail: { type: String, default: 'enquiries@chembrospharma.com' },
+      phone: { type: String, default: '' },
+      whatsappNumber: { type: String, default: '' },
       address: {
-        en: { type: String, default: '450 Kendall Square Research Park, Suite 320, Cambridge, MA 02142, USA' },
-        fr: { type: String, default: '450 Kendall Square Research Park, Suite 320, Cambridge, MA 02142, États-Unis' },
-        zh: { type: String, default: '美国马萨诸塞州剑桥市肯德尔广场研发园450号320室 (02142)' }
+        en: { type: String, default: '' },
+        fr: { type: String, default: '' },
+        zh: { type: String, default: '' }
       },
       socialLinks: {
-        linkedin: { type: String, default: 'https://www.linkedin.com' },
+        linkedin: { type: String, default: '' },
         twitter: { type: String, default: '' },
-        website: { type: String, default: '' }
+        website: { type: String, default: 'https://www.chembrospharma.com' }
       }
     },
     settings: {
@@ -42,11 +43,6 @@ const websiteContentSchema = new mongoose.Schema(
       enabledLanguages: {
         type: [String],
         default: ['en', 'fr', 'zh']
-      },
-      notifications: {
-        emailOnInquiry: { type: Boolean, default: true },
-        emailOnLowStock: { type: Boolean, default: true },
-        notificationEmail: { type: String, default: 'inquiries@chembroslifesciences.com' }
       }
     },
     banner: {
@@ -74,31 +70,31 @@ const websiteContentSchema = new mongoose.Schema(
       },
       translations: {
         en: {
-          headline: { type: String, default: 'Advancing Pharmaceutical Research Through Precision Chemistry' },
+          headline: { type: String, default: 'Advancing pharmaceutical chemistry through expertise and innovation' },
           description: {
             type: String,
-            default: 'Delivering reliable custom synthesis, impurity standards, and specialized research solutions for pharmaceutical and biotechnology industries.'
+            default: 'Custom synthesis, API intermediates, pharmaceutical impurities, fluorescent dyes, and specialty chemicals for pharmaceutical companies, CROs, CDMOs, biotechnology, and research organisations.'
           },
-          primaryCta: { type: String, default: 'Explore Our Services' },
-          secondaryCta: { type: String, default: 'Discuss Your Project' }
+          primaryCta: { type: String, default: 'Explore Our Capabilities' },
+          secondaryCta: { type: String, default: 'Request a Quote' }
         },
         fr: {
-          headline: { type: String, default: 'Faire Progresser la Recherche Pharmaceutique par la Chimie de Précision' },
+          headline: { type: String, default: 'Faire progresser la chimie pharmaceutique par l’expertise et l’innovation' },
           description: {
             type: String,
-            default: "Fournir des solutions fiables de synthèse sur mesure, d'étalons d'impuretés et de recherche spécialisée pour les industries pharmaceutiques et biotechnologiques."
+            default: 'Synthèse sur mesure, intermédiaires API, impuretés pharmaceutiques, colorants fluorescents et produits chimiques de spécialité pour la recherche pharmaceutique et biotechnologique.'
           },
-          primaryCta: { type: String, default: 'Découvrir Nos Services' },
-          secondaryCta: { type: String, default: 'Discuter de Votre Projet' }
+          primaryCta: { type: String, default: 'Découvrir Nos Capacités' },
+          secondaryCta: { type: String, default: 'Demander un Devis' }
         },
         zh: {
-          headline: { type: String, default: '以精密化学推动前沿药物研发创新' },
+          headline: { type: String, default: '以专业技术与持续创新推动药物化学发展' },
           description: {
             type: String,
-            default: '为全球制药及生物技术企业提供可靠的定制合成、杂质对照品及专业化化学研发解决方案。'
+            default: '为全球制药企业、CRO、CDMO、生物技术公司及科研机构提供定制合成、原料药中间体、药物杂质、荧光染料及特种精细化学品。'
           },
-          primaryCta: { type: String, default: '探索我们的服务' },
-          secondaryCta: { type: String, default: '洽谈您的项目' }
+          primaryCta: { type: String, default: '探索技术能力' },
+          secondaryCta: { type: String, default: '申请报价' }
         }
       }
     },

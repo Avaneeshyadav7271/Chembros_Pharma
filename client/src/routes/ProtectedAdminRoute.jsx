@@ -9,7 +9,7 @@ const ProtectedAdminRoute = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F7F9]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F5F7]">
         <LoadingSpinner label="Verifying administrator session..." />
       </div>
     );

@@ -2,9 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 const STATUS_STYLES = {
-  in_stock: 'border-[#4D8985]/35 bg-[#4D8985]/10 text-[#336662]',
+  in_stock: 'border-[#1F2430]/20 bg-[#F4F5F7] text-[#1F2430]',
   low_stock: 'border-amber-300 bg-amber-50 text-amber-800',
-  out_of_stock: 'border-[#E3E8ED] bg-[#F5F7F9] text-[#687583]'
+  out_of_stock: 'border-[#E4E7EC] bg-[#F4F5F7] text-[#5B6270]'
 };
 
 const StockBadge = ({ status = 'out_of_stock' }) => {

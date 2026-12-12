@@ -6,20 +6,28 @@ export const notFoundHandler = (req, res, next) => {
 };
 
 export const errorHandler = (err, req, res, next) => {
-  let statusCode = err.statusCode || 500;
-  let message = err.message || 'Internal server error';
-  let errors = err.errors || null;
+  const isProd = process.env.NODE_ENV === 'production';
+  const isDev = process.env.NODE_ENV === 'development';
+
+  let statusCode = 500;
+  let message = 'Internal server error.';
+  let errors = null;
 
   if (err instanceof multer.MulterError) {
     statusCode = 400;
     if (err.code === 'LIMIT_FILE_SIZE') {
       message = 'Uploaded file exceeds maximum allowed size.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = 'Unexpected file upload field.';
     } else {
-      message = err.message;
+      message = 'File upload error.';
     }
+  } else if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    statusCode = 400;
+    message = 'Malformed JSON request body.';
   } else if (err.name === 'CastError') {
     statusCode = 400;
-    message = `Invalid identifier for field "${err.path}".`;
+    message = 'Invalid identifier supplied.';
   } else if (err.code === 11000) {
     statusCode = 409;
     const duplicateField = Object.keys(err.keyPattern || {})[0] || 'record';
@@ -36,16 +44,27 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = err.statusCode;
     message = err.message;
     errors = err.errors;
+  } else if (err.statusCode && err.statusCode < 500) {
+    statusCode = err.statusCode;
+    message = err.message;
+  } else if (!isProd && err.message) {
+    message = err.message;
   }
 
   if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
-    console.error('Server error:', err);
+    console.error('Server error:', {
+      message: err.message,
+      name: err.name,
+      path: req.originalUrl,
+      method: req.method,
+      ...(isDev ? { stack: err.stack } : {})
+    });
   }
 
   res.status(statusCode).json({
     success: false,
     message,
     ...(errors ? { errors } : {}),
-    ...(process.env.NODE_ENV === 'development' && statusCode >= 500 ? { stack: err.stack } : {})
+    ...(isDev && statusCode >= 500 ? { stack: err.stack } : {})
   });
 };

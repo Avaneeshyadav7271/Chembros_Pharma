@@ -1,7 +1,15 @@
 node_modules/
 .env
-server/uploads/
+server/uploads/*
 !server/uploads/.gitkeep
+!server/uploads/products/
+server/uploads/products/*
+!server/uploads/products/structures/
+server/private_uploads/
 client/dist/
+.dist/
+website_documentation.pdf
+website_screenshots/
+page_inventory.txt
 .DS_Store
 *.log

@@ -1,4 +1,5 @@
 import express from 'express';
+import { body } from 'express-validator';
 import {
   getAdminCategories,
   createCategory,
@@ -7,16 +8,25 @@ import {
   assignProductsToCategory
 } from '../controllers/categoryController.js';
 import { protectAdmin, requireRole } from '../middleware/authMiddleware.js';
-import { uploadSingleImage } from '../middleware/uploadMiddleware.js';
+import { uploadSingleImage, verifyUploadedSignatures } from '../middleware/uploadMiddleware.js';
+import { validateObjectId } from '../middleware/securityMiddleware.js';
+import { validateRequest } from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
 router.use(protectAdmin);
+router.use(requireRole('super_admin', 'admin'));
 
 router.get('/', getAdminCategories);
-router.post('/', requireRole('super_admin', 'admin', 'editor'), uploadSingleImage, createCategory);
-router.put('/:id', requireRole('super_admin', 'admin', 'editor'), uploadSingleImage, updateCategory);
-router.delete('/:id', requireRole('super_admin', 'admin'), deleteCategory);
-router.post('/:id/assign-products', requireRole('super_admin', 'admin', 'editor'), assignProductsToCategory);
+router.post('/', uploadSingleImage, verifyUploadedSignatures, createCategory);
+router.put('/:id', validateObjectId('id'), uploadSingleImage, verifyUploadedSignatures, updateCategory);
+router.delete('/:id', validateObjectId('id'), deleteCategory);
+router.post(
+  '/:id/assign-products',
+  validateObjectId('id'),
+  [body('productIds').isArray({ min: 1 }).withMessage('Provide at least one product ID.')],
+  validateRequest,
+  assignProductsToCategory
+);
 
 export default router;

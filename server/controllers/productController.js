@@ -1,14 +1,14 @@
-import Product from '../models/Product.js';
+import Product, { getDefaultLowStockThreshold } from '../models/Product.js';
 import Category from '../models/Category.js';
-import InventoryLog from '../models/InventoryLog.js';
-import Notification from '../models/Notification.js';
 import AppError from '../utils/AppError.js';
 import { createSlug } from '../utils/slugify.js';
 import { uploadBuffer, deleteStoredAsset } from '../services/storageService.js';
+import { logSecurityEvent } from '../utils/securityLogger.js';
 
 const parseJsonField = (val, fallback) => {
   if (val === undefined || val === null || val === '') return fallback;
   if (typeof val === 'object') return val;
+  if (typeof val !== 'string' || val.length > 50000) return fallback;
   try {
     return JSON.parse(val);
   } catch {
@@ -18,35 +18,39 @@ const parseJsonField = (val, fallback) => {
 
 const normalizeTranslations = (raw) => {
   const parsed = parseJsonField(raw, {});
-  const en = parsed.en || {};
-  const fr = parsed.fr || {};
-  const zh = parsed.zh || {};
+  const en = parsed?.en && typeof parsed.en === 'object' ? parsed.en : {};
+  const fr = parsed?.fr && typeof parsed.fr === 'object' ? parsed.fr : {};
+  const zh = parsed?.zh && typeof parsed.zh === 'object' ? parsed.zh : {};
 
-  const fallbackName = en.name || fr.name || zh.name || 'Untitled Compound';
+  const fallbackName = String(en.name || fr.name || zh.name || 'Untitled Compound').trim().slice(0, 220);
   const sanitizeSpecs = (list) =>
     Array.isArray(list)
       ? list
           .filter((s) => s && s.label && s.value)
-          .map((s) => ({ label: String(s.label).trim(), value: String(s.value).trim() }))
+          .slice(0, 30)
+          .map((s) => ({
+            label: String(s.label).trim().slice(0, 160),
+            value: String(s.value).trim().slice(0, 500)
+          }))
       : [];
 
   return {
     en: {
-      name: String(en.name || fallbackName).trim(),
-      shortDescription: String(en.shortDescription || '').trim(),
-      description: String(en.description || '').trim(),
+      name: String(en.name || fallbackName).trim().slice(0, 220),
+      shortDescription: String(en.shortDescription || '').trim().slice(0, 500),
+      description: String(en.description || '').trim().slice(0, 8000),
       specifications: sanitizeSpecs(en.specifications)
     },
     fr: {
-      name: String(fr.name || en.name || fallbackName).trim(),
-      shortDescription: String(fr.shortDescription || en.shortDescription || '').trim(),
-      description: String(fr.description || en.description || '').trim(),
+      name: String(fr.name || en.name || fallbackName).trim().slice(0, 220),
+      shortDescription: String(fr.shortDescription || en.shortDescription || '').trim().slice(0, 500),
+      description: String(fr.description || en.description || '').trim().slice(0, 8000),
       specifications: sanitizeSpecs(fr.specifications?.length ? fr.specifications : en.specifications)
     },
     zh: {
-      name: String(zh.name || en.name || fallbackName).trim(),
-      shortDescription: String(zh.shortDescription || en.shortDescription || '').trim(),
-      description: String(zh.description || en.description || '').trim(),
+      name: String(zh.name || en.name || fallbackName).trim().slice(0, 220),
+      shortDescription: String(zh.shortDescription || en.shortDescription || '').trim().slice(0, 500),
+      description: String(zh.description || en.description || '').trim().slice(0, 8000),
       specifications: sanitizeSpecs(zh.specifications?.length ? zh.specifications : en.specifications)
     }
   };
@@ -60,8 +64,6 @@ const buildSortOption = (sort = 'newest') => {
       return { 'translations.en.name': -1 };
     case 'availability':
       return { stockStatus: 1, quantity: -1 };
-    case 'popular':
-      return { viewCount: -1, createdAt: -1 };
     case 'newest':
     default:
       return { isFeatured: -1, createdAt: -1 };
@@ -77,7 +79,7 @@ export const getPublicProducts = async (req, res, next) => {
     const filter = { status: 'active' };
 
     if (req.query.category) {
-      const catParam = String(req.query.category).trim();
+      const catParam = String(req.query.category).trim().slice(0, 120);
       if (/^[0-9a-fA-F]{24}$/.test(catParam)) {
         filter.category = catParam;
       } else {
@@ -102,22 +104,31 @@ export const getPublicProducts = async (req, res, next) => {
     }
 
     if (req.query.letter && /^[a-zA-Z]$/.test(String(req.query.letter).trim())) {
-      filter['translations.en.name'] = { $regex: `^${String(req.query.letter).trim()}`, $options: 'i' };
+      const ch = String(req.query.letter).trim();
+      filter['translations.en.name'] = {
+        $regex: `^(?:\\d+(?:\\(\\d+\\))?-)?${ch}`,
+        $options: 'i'
+      };
     }
 
     if (req.query.search) {
-      const q = String(req.query.search).trim();
-      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = { $regex: escaped, $options: 'i' };
-      filter.$or = [
-        { sku: regex },
-        { casNumber: regex },
-        { molecularFormula: regex },
-        { 'translations.en.name': regex },
-        { 'translations.fr.name': regex },
-        { 'translations.zh.name': regex },
-        { 'translations.en.shortDescription': regex }
-      ];
+      const q = String(req.query.search).trim().slice(0, 120);
+      if (q) {
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = { $regex: escaped, $options: 'i' };
+        filter.$or = [
+          { sku: regex },
+          { casNumber: regex },
+          { molecularFormula: regex },
+          { 'translations.en.name': regex },
+          { 'translations.fr.name': regex },
+          { 'translations.zh.name': regex },
+          { 'translations.en.shortDescription': regex },
+          { 'translations.fr.shortDescription': regex },
+          { 'translations.zh.shortDescription': regex },
+          { 'translations.en.description': regex }
+        ];
+      }
     }
 
     const [products, total] = await Promise.all([
@@ -161,7 +172,8 @@ export const getPublicProductById = async (req, res, next) => {
 
 export const getPublicProductBySlug = async (req, res, next) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug.toLowerCase(), status: 'active' })
+    const slugParam = String(req.params.slug || '').trim().toLowerCase().slice(0, 180);
+    const product = await Product.findOne({ slug: slugParam, status: 'active' })
       .populate('category', 'slug translations')
       .lean();
 
@@ -201,15 +213,18 @@ export const getAdminProducts = async (req, res, next) => {
       filter.category = req.query.category;
     }
     if (req.query.search) {
-      const q = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = { $regex: q, $options: 'i' };
-      filter.$or = [
-        { sku: regex },
-        { casNumber: regex },
-        { 'translations.en.name': regex },
-        { 'translations.fr.name': regex },
-        { 'translations.zh.name': regex }
-      ];
+      const q = String(req.query.search).trim().slice(0, 120);
+      if (q) {
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = { $regex: escaped, $options: 'i' };
+        filter.$or = [
+          { sku: regex },
+          { casNumber: regex },
+          { 'translations.en.name': regex },
+          { 'translations.fr.name': regex },
+          { 'translations.zh.name': regex }
+        ];
+      }
     }
 
     const [products, total] = await Promise.all([
@@ -247,30 +262,29 @@ export const getAdminProductById = async (req, res, next) => {
 export const createProduct = async (req, res, next) => {
   try {
     const translations = normalizeTranslations(req.body.translations);
-    const sku = String(req.body.sku || '').toUpperCase().trim();
-    const slug = createSlug(req.body.slug || translations.en.name || sku);
+    const sku = String(req.body.sku || '').toUpperCase().trim().slice(0, 80);
+    const slug = createSlug(req.body.slug || translations.en.name || sku).slice(0, 180);
 
     if (!sku) return next(new AppError('Product SKU is required.', 400));
     if (!slug) return next(new AppError('Product slug could not be generated.', 400));
-    if (!req.body.category) return next(new AppError('Category is required.', 400));
+    if (!req.body.category || !/^[0-9a-fA-F]{24}$/.test(String(req.body.category))) {
+      return next(new AppError('Valid category is required.', 400));
+    }
 
     const categoryExists = await Category.findById(req.body.category);
     if (!categoryExists) return next(new AppError('Selected category does not exist.', 400));
 
-    const uploadedImages = [];
+    const images = [];
     if (req.files?.images?.length) {
       for (const file of req.files.images) {
         const uploaded = await uploadBuffer(file, 'products/images', 'image');
-        uploadedImages.push({
+        images.push({
           url: uploaded.url,
           publicId: uploaded.publicId,
           alt: translations.en.name
         });
       }
     }
-
-    const existingImages = parseJsonField(req.body.existingImages, []);
-    const images = [...(Array.isArray(existingImages) ? existingImages : []), ...uploadedImages];
 
     let technicalDataSheet = {};
     if (req.files?.technicalDataSheet?.[0]) {
@@ -284,25 +298,51 @@ export const createProduct = async (req, res, next) => {
       safetyDataSheet = { url: sds.url, publicId: sds.publicId, filename: sds.filename };
     }
 
-    const quantity = Math.max(0, Number(req.body.quantity) || 0);
-    const minStockLevel = Math.max(0, Number(req.body.minStockLevel ?? 5) || 0);
-    const packSizes = parseJsonField(req.body.packSizes, ['10 mg', '25 mg', '50 mg', '100 mg']);
+    const rawQty = Number(req.body.quantity ?? 0);
+    if (!Number.isFinite(rawQty) || rawQty < 0) {
+      return next(new AppError('Quantity cannot be negative.', 400));
+    }
+    const quantity = rawQty;
+
+    const defaultThreshold = getDefaultLowStockThreshold();
+    const rawMin =
+      req.body.minStockLevel === undefined || req.body.minStockLevel === ''
+        ? defaultThreshold
+        : Number(req.body.minStockLevel);
+    if (!Number.isFinite(rawMin) || rawMin < 0) {
+      return next(new AppError('Minimum stock level cannot be negative.', 400));
+    }
+    const minStockLevel = rawMin;
+
+    let price = null;
+    if (req.body.price !== undefined && req.body.price !== '' && req.body.price !== null) {
+      const parsedPrice = Number(req.body.price);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        return next(new AppError('Price cannot be negative.', 400));
+      }
+      price = parsedPrice;
+    }
+
+    const rawPackSizes = parseJsonField(req.body.packSizes, ['10 mg', '25 mg', '50 mg', '100 mg']);
+    const packSizes = Array.isArray(rawPackSizes)
+      ? rawPackSizes.map((s) => String(s).trim().slice(0, 40)).filter(Boolean).slice(0, 20)
+      : ['10 mg', '25 mg', '50 mg', '100 mg'];
 
     const product = await Product.create({
       sku,
       slug,
       category: req.body.category,
       translations,
-      casNumber: req.body.casNumber || '',
-      molecularFormula: req.body.molecularFormula || '',
-      molecularWeight: req.body.molecularWeight || '',
-      purity: req.body.purity || '',
-      appearance: req.body.appearance || '',
-      storageCondition: req.body.storageCondition || '',
-      packSizes: Array.isArray(packSizes) ? packSizes : ['10 mg', '25 mg', '50 mg', '100 mg'],
+      casNumber: String(req.body.casNumber || '').trim().slice(0, 80),
+      molecularFormula: String(req.body.molecularFormula || '').trim().slice(0, 120),
+      molecularWeight: String(req.body.molecularWeight || '').trim().slice(0, 80),
+      purity: String(req.body.purity || '').trim().slice(0, 120),
+      appearance: String(req.body.appearance || '').trim().slice(0, 160),
+      storageCondition: String(req.body.storageCondition || '').trim().slice(0, 200),
+      packSizes,
       images,
-      price: req.body.price !== undefined && req.body.price !== '' ? Number(req.body.price) : null,
-      currency: req.body.currency || 'USD',
+      price,
+      currency: String(req.body.currency || 'USD').trim().slice(0, 12),
       showPrice: req.body.showPrice === true || req.body.showPrice === 'true',
       quantity,
       minStockLevel,
@@ -314,30 +354,12 @@ export const createProduct = async (req, res, next) => {
       updatedBy: req.admin._id
     });
 
-    await InventoryLog.create({
-      product: product._id,
-      sku: product.sku,
-      productName: product.translations.en.name,
-      actionType: 'initial',
-      previousQuantity: 0,
-      newQuantity: product.quantity,
-      changeAmount: product.quantity,
-      previousMinStock: 0,
-      newMinStock: product.minStockLevel,
-      stockStatusAfter: product.stockStatus,
-      reason: 'Initial product creation',
-      updatedBy: req.admin._id
+    logSecurityEvent({
+      event: 'admin_product_created',
+      req,
+      adminId: req.admin._id,
+      details: { productId: String(product._id), sku: product.sku }
     });
-
-    if (product.stockStatus === 'low_stock' || product.stockStatus === 'out_of_stock') {
-      await Notification.create({
-        type: product.stockStatus,
-        title: `${product.stockStatus === 'out_of_stock' ? 'Out of Stock' : 'Low Stock'}: ${product.sku}`,
-        message: `${product.translations.en.name} (${product.sku}) created with ${product.quantity} units.`,
-        link: '/admin/inventory',
-        referenceId: String(product._id)
-      });
-    }
 
     const populated = await Product.findById(product._id).populate('category', 'slug translations');
     return res.status(201).json({
@@ -357,42 +379,57 @@ export const updateProduct = async (req, res, next) => {
       return next(new AppError('Product not found.', 404));
     }
 
-    const prevQuantity = product.quantity;
-    const prevMinStock = product.minStockLevel;
-    const prevStatus = product.stockStatus;
-
     if (req.body.translations) {
       product.translations = normalizeTranslations(req.body.translations);
     }
-    if (req.body.sku) product.sku = String(req.body.sku).toUpperCase().trim();
-    if (req.body.slug) product.slug = createSlug(req.body.slug);
+    if (req.body.sku) {
+      product.sku = String(req.body.sku).toUpperCase().trim().slice(0, 80);
+    }
+    if (req.body.slug) {
+      const nextSlug = createSlug(req.body.slug).slice(0, 180);
+      if (!nextSlug) return next(new AppError('Product slug cannot be empty.', 400));
+      product.slug = nextSlug;
+    }
     if (req.body.category) {
+      if (!/^[0-9a-fA-F]{24}$/.test(String(req.body.category))) {
+        return next(new AppError('Invalid category identifier.', 400));
+      }
       const cat = await Category.findById(req.body.category);
       if (!cat) return next(new AppError('Selected category does not exist.', 400));
       product.category = req.body.category;
     }
 
-    const scalarFields = [
-      'casNumber',
-      'molecularFormula',
-      'molecularWeight',
-      'purity',
-      'appearance',
-      'storageCondition',
-      'currency'
-    ];
-    for (const field of scalarFields) {
+    const scalarLimits = {
+      casNumber: 80,
+      molecularFormula: 120,
+      molecularWeight: 80,
+      purity: 120,
+      appearance: 160,
+      storageCondition: 200,
+      currency: 12
+    };
+    for (const [field, maxLen] of Object.entries(scalarLimits)) {
       if (req.body[field] !== undefined) {
-        product[field] = req.body[field];
+        product[field] = String(req.body[field]).trim().slice(0, maxLen);
       }
     }
 
     if (req.body.packSizes !== undefined) {
       const parsedPacks = parseJsonField(req.body.packSizes, product.packSizes);
-      if (Array.isArray(parsedPacks)) product.packSizes = parsedPacks;
+      if (Array.isArray(parsedPacks)) {
+        product.packSizes = parsedPacks.map((s) => String(s).trim().slice(0, 40)).filter(Boolean).slice(0, 20);
+      }
     }
     if (req.body.price !== undefined) {
-      product.price = req.body.price === '' || req.body.price === null ? null : Number(req.body.price);
+      if (req.body.price === '' || req.body.price === null) {
+        product.price = null;
+      } else {
+        const parsedPrice = Number(req.body.price);
+        if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+          return next(new AppError('Price cannot be negative.', 400));
+        }
+        product.price = parsedPrice;
+      }
     }
     if (req.body.showPrice !== undefined) {
       product.showPrice = req.body.showPrice === true || req.body.showPrice === 'true';
@@ -408,7 +445,7 @@ export const updateProduct = async (req, res, next) => {
       if (!Number.isFinite(qty) || qty < 0) return next(new AppError('Quantity cannot be negative.', 400));
       product.quantity = qty;
     }
-    if (req.body.minStockLevel !== undefined) {
+    if (req.body.minStockLevel !== undefined && req.body.minStockLevel !== '') {
       const minQty = Number(req.body.minStockLevel);
       if (!Number.isFinite(minQty) || minQty < 0) {
         return next(new AppError('Minimum stock level cannot be negative.', 400));
@@ -417,18 +454,26 @@ export const updateProduct = async (req, res, next) => {
     }
 
     if (req.body.existingImages !== undefined) {
-      const keptImages = parseJsonField(req.body.existingImages, []);
-      const keptUrls = new Set(keptImages.map((img) => img.url));
+      const requestedKept = parseJsonField(req.body.existingImages, []);
+      const requestedUrls = new Set(
+        Array.isArray(requestedKept) ? requestedKept.map((img) => String(img?.url || '')) : []
+      );
+
+      // Only allow retaining images already owned by this product (prevents IDOR & unsafe URL injection)
+      const verifiedKept = [];
       for (const oldImg of product.images) {
-        if (!keptUrls.has(oldImg.url)) {
+        if (requestedUrls.has(oldImg.url)) {
+          verifiedKept.push(oldImg);
+        } else {
           await deleteStoredAsset({ publicId: oldImg.publicId, url: oldImg.url, resourceType: 'image' });
         }
       }
-      product.images = Array.isArray(keptImages) ? keptImages : [];
+      product.images = verifiedKept;
     }
 
     if (req.files?.images?.length) {
       for (const file of req.files.images) {
+        if (product.images.length >= 6) break;
         const uploaded = await uploadBuffer(file, 'products/images', 'image');
         product.images.push({
           url: uploaded.url,
@@ -481,35 +526,12 @@ export const updateProduct = async (req, res, next) => {
     product.updatedBy = req.admin._id;
     await product.save();
 
-    if (product.quantity !== prevQuantity || product.minStockLevel !== prevMinStock) {
-      await InventoryLog.create({
-        product: product._id,
-        sku: product.sku,
-        productName: product.translations.en.name,
-        actionType: product.quantity !== prevQuantity ? 'set' : 'threshold_update',
-        previousQuantity: prevQuantity,
-        newQuantity: product.quantity,
-        changeAmount: product.quantity - prevQuantity,
-        previousMinStock: prevMinStock,
-        newMinStock: product.minStockLevel,
-        stockStatusAfter: product.stockStatus,
-        reason: 'Updated via product editor',
-        updatedBy: req.admin._id
-      });
-
-      if (
-        (product.stockStatus === 'out_of_stock' || product.stockStatus === 'low_stock') &&
-        product.stockStatus !== prevStatus
-      ) {
-        await Notification.create({
-          type: product.stockStatus,
-          title: `${product.stockStatus === 'out_of_stock' ? 'Out of Stock' : 'Low Stock Alert'}: ${product.sku}`,
-          message: `${product.translations.en.name} (${product.sku}) is now at ${product.quantity} units.`,
-          link: '/admin/inventory',
-          referenceId: String(product._id)
-        });
-      }
-    }
+    logSecurityEvent({
+      event: 'admin_product_updated',
+      req,
+      adminId: req.admin._id,
+      details: { productId: String(product._id), sku: product.sku }
+    });
 
     const populated = await Product.findById(product._id).populate('category', 'slug translations');
     return res.json({
@@ -537,6 +559,13 @@ export const updateProductStatus = async (req, res, next) => {
     }
     product.updatedBy = req.admin._id;
     await product.save();
+
+    logSecurityEvent({
+      event: 'admin_product_status_updated',
+      req,
+      adminId: req.admin._id,
+      details: { productId: String(product._id), status: product.status }
+    });
 
     return res.json({
       success: true,
@@ -573,7 +602,17 @@ export const deleteProduct = async (req, res, next) => {
       });
     }
 
+    const deletedSku = product.sku;
+    const deletedId = String(product._id);
     await Product.deleteOne({ _id: product._id });
+
+    logSecurityEvent({
+      event: 'admin_product_deleted',
+      req,
+      adminId: req.admin._id,
+      details: { productId: deletedId, sku: deletedSku }
+    });
+
     return res.json({
       success: true,
       message: 'Product deleted successfully.'
